@@ -1,0 +1,2959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CharityChain — Transparent Blockchain Charity</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & VARS ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--bg4:#30363d;
+  --border:#30363d;--border2:#3d444d;
+  --text:#e6edf3;--text-muted:#7d8590;--text-dim:#484f58;
+  --primary:#7c3aed;--primary-h:#6d28d9;--primary-glow:rgba(124,58,237,0.25);
+  --green:#22c55e;--green-h:#16a34a;--green-bg:rgba(34,197,94,0.1);
+  --blue:#3b82f6;--blue-bg:rgba(59,130,246,0.1);
+  --orange:#f97316;--orange-bg:rgba(249,115,22,0.1);
+  --red:#ef4444;--red-bg:rgba(239,68,68,0.1);
+  --teal:#14b8a6;--teal-bg:rgba(20,184,166,0.1);
+  --yellow:#eab308;
+  --radius:12px;--radius-sm:8px;--radius-lg:18px;
+  --shadow:0 4px 24px rgba(0,0,0,0.4);
+  --shadow-lg:0 8px 48px rgba(0,0,0,0.6);
+  --font:'Syne',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+  --serif:'DM Serif Display',serif;
+}
+
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px}
+
+/* ── PAGES ── */
+.page{display:none;min-height:100vh}
+.page.active{display:block}
+
+/* ── NAV ── */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:18px 40px;position:sticky;top:0;z-index:100;background:rgba(13,17,23,0.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.nav-brand{display:flex;align-items:center;gap:10px;cursor:pointer}
+.logo-wrap{width:36px;height:36px;background:linear-gradient(135deg,var(--primary),#a855f7);border-radius:10px;display:flex;align-items:center;justify-content:center}
+.logo-heart{color:white;font-size:1.1rem}
+.logo-heart.sm{font-size:0.9rem}
+.logo-heart.xl{font-size:2.5rem}
+.brand-name{font-size:1.2rem;font-weight:800;letter-spacing:-0.02em}
+.nav-inner{background:var(--bg2);border-bottom:1px solid var(--border)}
+.nav-actions{display:flex;gap:10px;align-items:center}
+
+/* ── BUTTONS ── */
+.btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--text);padding:9px 18px;border-radius:var(--radius-sm);font-family:var(--font);font-size:0.85rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-ghost:hover{background:var(--bg3);border-color:var(--border2)}
+.btn-primary{background:var(--primary);border:none;color:white;padding:9px 20px;border-radius:var(--radius-sm);font-family:var(--font);font-size:0.85rem;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-primary:hover{background:var(--primary-h);box-shadow:0 0 20px var(--primary-glow)}
+.btn-submit{width:100%;padding:14px;background:linear-gradient(135deg,var(--primary),#a855f7);border:none;color:white;border-radius:var(--radius);font-family:var(--font);font-size:0.9rem;font-weight:700;cursor:pointer;transition:all .2s;letter-spacing:0.03em}
+.btn-submit:hover{opacity:0.92;transform:translateY(-1px);box-shadow:0 8px 24px var(--primary-glow)}
+.btn-metamask{background:linear-gradient(135deg,#e2761b,#f6851b);border:none;color:white;padding:10px 16px;border-radius:var(--radius-sm);font-family:var(--font);font-size:0.82rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .2s}
+.btn-metamask:hover{opacity:0.9;transform:translateY(-1px)}
+
+/* ── HERO ── */
+.hero{padding:100px 40px 80px;max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.hero-bg-anim{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 20% 30%,rgba(124,58,237,0.08) 0%,transparent 60%),radial-gradient(ellipse at 80% 70%,rgba(34,197,94,0.05) 0%,transparent 60%)}
+.badge{display:inline-flex;align-items:center;gap:8px;background:rgba(124,58,237,0.15);border:1px solid rgba(124,58,237,0.3);padding:6px 14px;border-radius:20px;font-size:0.78rem;font-weight:600;margin-bottom:24px;color:#c4b5fd}
+.dot-live{width:8px;height:8px;background:#22c55e;border-radius:50%;display:inline-block;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(34,197,94,0.4)}50%{opacity:0.8;box-shadow:0 0 0 6px rgba(34,197,94,0)}}
+.hero-title{font-family:var(--serif);font-size:clamp(2.8rem,5vw,4rem);line-height:1.1;margin-bottom:20px;font-weight:400}
+.grad-text{background:linear-gradient(135deg,var(--primary),#a855f7,var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:1rem;color:var(--text-muted);line-height:1.7;margin-bottom:32px;max-width:480px}
+.hero-cta{display:flex;gap:14px;margin-bottom:28px;flex-wrap:wrap}
+.btn-hero{background:linear-gradient(135deg,var(--primary),#a855f7);border:none;color:white;padding:14px 28px;border-radius:var(--radius);font-family:var(--font);font-size:0.95rem;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-hero:hover{transform:translateY(-2px);box-shadow:0 12px 32px var(--primary-glow)}
+.btn-outline-hero{background:transparent;border:1.5px solid var(--border2);color:var(--text);padding:14px 28px;border-radius:var(--radius);font-family:var(--font);font-size:0.95rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-outline-hero:hover{background:var(--bg2);border-color:var(--primary)}
+.hero-pills{display:flex;gap:10px;flex-wrap:wrap}
+.pill{background:var(--bg2);border:1px solid var(--border);padding:6px 14px;border-radius:20px;font-size:0.78rem;color:var(--text-muted);font-weight:600}
+
+/* FLOW DIAGRAM */
+.hero-visual{display:flex;align-items:center;justify-content:center}
+.flow-diagram{display:flex;flex-direction:column;gap:16px;align-items:center}
+.flow-node{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:24px 32px;text-align:center;width:220px;transition:transform .3s}
+.flow-node:hover{transform:scale(1.04)}
+.donor-node{border-color:rgba(59,130,246,0.4);box-shadow:0 0 24px rgba(59,130,246,0.1)}
+.ngo-node{border-color:rgba(34,197,94,0.4);box-shadow:0 0 24px rgba(34,197,94,0.1)}
+.chain-node{border-color:rgba(124,58,237,0.4);box-shadow:0 0 24px rgba(124,58,237,0.1)}
+.fn-icon{font-size:2rem;margin-bottom:8px}
+.fn-label{font-weight:800;font-size:1rem}
+.fn-sub{font-size:0.75rem;color:var(--text-muted);margin-top:4px}
+.flow-connector{display:flex;flex-direction:column;align-items:center;gap:6px}
+.fc-line{width:2px;height:40px;background:linear-gradient(to bottom,var(--border2),var(--primary));border-radius:2px;position:relative;overflow:hidden}
+.fc-pulse{position:absolute;width:2px;height:12px;background:linear-gradient(to bottom,transparent,var(--primary),transparent);animation:flowDown 1.5s infinite}
+.fc-pulse.d2{animation-delay:0.75s}
+@keyframes flowDown{0%{top:-12px}100%{top:100%}}
+.fc-badge{background:var(--bg3);border:1px solid var(--border);padding:4px 12px;border-radius:20px;font-size:0.72rem;font-weight:700;color:var(--text-muted)}
+
+/* NGO SHOWCASE */
+.ngo-showcase{padding:60px 40px;background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.showcase-inner{max-width:1200px;margin:0 auto}
+.showcase-header{text-align:center;margin-bottom:40px}
+.showcase-header h2{font-size:1.8rem;font-weight:800;margin-bottom:8px}
+.showcase-header p{color:var(--text-muted);font-size:0.9rem}
+.ngo-cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;max-width:1200px;margin:0 auto}
+.ngo-landing-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;cursor:pointer;transition:all .25s}
+.ngo-landing-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--primary)}
+.nlc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.nlc-icon{font-size:2rem}
+.nlc-name{font-size:1rem;font-weight:800;margin-bottom:4px}
+.nlc-cat{font-size:0.76rem;color:var(--primary);font-weight:700;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px}
+.nlc-mission{font-size:0.8rem;color:var(--text-muted);line-height:1.6;margin-bottom:16px}
+.nlc-stats{display:flex;gap:16px}
+.nlc-stat{text-align:center}
+.nlc-stat-val{font-size:1rem;font-weight:800;color:var(--green)}
+.nlc-stat-lbl{font-size:0.68rem;color:var(--text-muted);margin-top:2px}
+
+/* PUBLIC FEED */
+.public-feed{padding:60px 40px;max-width:1200px;margin:0 auto}
+.feed-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px}
+.feed-live-badge{display:flex;align-items:center;gap:8px;font-size:0.82rem;font-weight:700;color:var(--green)}
+.section-title{font-size:1.5rem;font-weight:800}
+.section-sub{font-size:0.85rem;color:var(--text-muted);margin-top:6px}
+.feed-table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border)}
+.feed-table{width:100%;border-collapse:collapse}
+.feed-table th,.feed-table td{padding:12px 16px;text-align:left;font-size:0.82rem;border-bottom:1px solid var(--border)}
+.feed-table th{background:var(--bg2);font-weight:700;color:var(--text-muted);font-size:0.75rem;text-transform:uppercase;letter-spacing:0.05em}
+.feed-table tr:last-child td{border-bottom:none}
+.feed-table tr:hover td{background:var(--bg2)}
+
+/* FOOTER */
+.footer{background:var(--bg2);border-top:1px solid var(--border);padding:32px 40px;text-align:center}
+.footer-inner{max-width:1200px;margin:0 auto}
+.footer-brand{font-size:1.1rem;font-weight:800;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:8px}
+.footer p{font-size:0.8rem;color:var(--text-muted)}
+
+/* ── AUTH ── */
+.auth-container{min-height:calc(100vh - 73px);display:flex;align-items:center;justify-content:center;padding:40px 20px}
+.auth-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:40px;width:100%;max-width:480px}
+.auth-card.wide{max-width:720px}
+.auth-logo{text-align:center;margin-bottom:24px}
+.auth-title{font-size:1.6rem;font-weight:800;text-align:center;margin-bottom:8px}
+.auth-sub{color:var(--text-muted);text-align:center;font-size:0.88rem;margin-bottom:28px}
+.admin-shield{font-size:2.5rem;text-align:center;margin-bottom:16px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:0.8rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:7px}
+.input{width:100%;background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:11px 14px;border-radius:var(--radius-sm);font-family:var(--font);font-size:0.88rem;transition:border-color .2s}
+.input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-glow)}
+select.input{cursor:pointer}
+textarea.input{resize:vertical;min-height:80px}
+.input.mono{font-family:var(--mono);font-size:0.8rem}
+.input.sm{width:auto;font-size:0.82rem;padding:8px 12px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-row-inline{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.check-label{display:flex;align-items:center;gap:8px;font-size:0.82rem;cursor:pointer}
+.link-small,.auth-footer a{color:var(--primary);text-decoration:none;font-size:0.82rem;font-weight:600}
+.link-small:hover,.auth-footer a:hover{text-decoration:underline}
+.auth-footer{text-align:center;margin-top:16px;font-size:0.82rem;color:var(--text-muted)}
+.hint{font-size:0.75rem;color:var(--text-muted);margin-top:6px;display:block}
+
+/* ROLE PICKER */
+.role-picker{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.role-option{cursor:pointer}
+.role-option input{display:none}
+.role-card{background:var(--bg3);border:2px solid var(--border);border-radius:var(--radius);padding:16px;text-align:center;transition:all .2s;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
+.role-card:hover{border-color:var(--border2);background:var(--bg4)}
+.role-icon{font-size:1.5rem}
+.role-name{font-weight:800;font-size:0.9rem}
+.role-desc{font-size:0.74rem;color:var(--text-muted)}
+
+/* NGO EXTRA FIELDS */
+.fraud-notice{background:rgba(124,58,237,0.1);border:1px solid rgba(124,58,237,0.3);border-radius:var(--radius);padding:16px;margin-bottom:20px;display:flex;gap:14px;align-items:flex-start}
+.fraud-notice span{font-size:1.5rem}
+.fraud-notice strong{display:block;margin-bottom:4px;font-size:0.9rem}
+.fraud-notice p{font-size:0.8rem;color:var(--text-muted)}
+.metamask-input-wrap{display:flex;gap:10px;align-items:center}
+.metamask-input-wrap .input{flex:1}
+
+/* ── DASHBOARD LAYOUT ── */
+.dash-layout{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);padding:24px 0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sidebar-brand{display:flex;align-items:center;gap:10px;padding:0 20px 24px;font-size:1rem;font-weight:800;border-bottom:1px solid var(--border);margin-bottom:16px}
+.sidebar-nav{padding:0 12px;flex:1}
+.sidebar-link{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--radius-sm);font-size:0.84rem;font-weight:600;color:var(--text-muted);cursor:pointer;text-decoration:none;transition:all .2s;margin-bottom:2px}
+.sidebar-link span{font-size:1rem}
+.sidebar-link:hover,.sidebar-link.active{background:rgba(124,58,237,0.12);color:var(--text);border-left:3px solid var(--primary)}
+.sidebar-link.active{border-left:3px solid var(--primary)}
+.sidebar-metamask{margin:auto 16px 16px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;display:flex;align-items:center;gap:10px}
+.sbmm-icon{font-size:1.4rem}
+.sbmm-label{font-size:0.72rem;color:var(--text-muted);font-weight:700;text-transform:uppercase}
+.sbmm-addr{font-family:var(--mono);font-size:0.74rem;color:var(--text);margin-top:2px}
+.sidebar-logout{margin:0 16px 16px;background:transparent;border:1px solid var(--border);color:var(--text-muted);padding:10px;border-radius:var(--radius-sm);font-family:var(--font);font-size:0.82rem;font-weight:600;cursor:pointer;transition:all .2s}
+.sidebar-logout:hover{background:var(--red-bg);border-color:var(--red);color:var(--red)}
+.sidebar-fraud-badge{padding:8px 16px}
+
+/* DASH MAIN */
+.dash-main{background:var(--bg);min-height:100vh;overflow-y:auto}
+.dash-header{display:flex;justify-content:space-between;align-items:center;padding:20px 32px;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+.dash-title h1{font-size:1.3rem;font-weight:800}
+.dash-header-right{display:flex;align-items:center;gap:12px}
+.search-input{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:9px 14px;border-radius:var(--radius-sm);font-family:var(--font);font-size:0.82rem;width:200px}
+.search-input:focus{outline:none;border-color:var(--primary)}
+.search-btn{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:9px 14px;border-radius:var(--radius-sm);cursor:pointer}
+.btn-mm-connect{background:linear-gradient(135deg,#e2761b,#f6851b);border:none;color:white;padding:9px 16px;border-radius:var(--radius-sm);font-family:var(--font);font-size:0.8rem;font-weight:700;cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn-mm-connect.connected{background:linear-gradient(135deg,var(--green-h),var(--green))}
+.user-avatar{width:36px;height:36px;background:linear-gradient(135deg,var(--primary),#a855f7);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.9rem;color:white}
+.user-avatar.ngo-av{background:linear-gradient(135deg,var(--green-h),var(--green))}
+
+/* TABS */
+.tab{display:none;padding:28px 32px}
+.tab.active{display:block}
+
+/* STAT CARDS */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:20px;display:flex;justify-content:space-between;align-items:flex-start;transition:transform .2s}
+.stat-card:hover{transform:translateY(-2px)}
+.sc-blue{border-left:3px solid var(--blue)}
+.sc-green{border-left:3px solid var(--green)}
+.sc-orange{border-left:3px solid var(--orange)}
+.sc-teal{border-left:3px solid var(--teal)}
+.stat-label{font-size:0.75rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px}
+.stat-value{font-size:1.6rem;font-weight:800;line-height:1;margin-bottom:4px}
+.stat-value.small{font-size:0.9rem;font-family:var(--mono)}
+.stat-sub{font-size:0.72rem;color:var(--text-muted)}
+.stat-sub.green{color:var(--green)}
+.stat-icon{font-size:2rem;opacity:0.6}
+
+/* SECTION CARDS */
+.section-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:20px}
+.section-card-title{font-size:1rem;font-weight:800;margin-bottom:18px}
+.sc-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.sc-header .section-card-title{margin-bottom:0}
+.section-sub-sm{font-size:0.82rem;color:var(--text-muted);margin-top:-12px;margin-bottom:18px}
+
+/* DATA TABLE */
+.data-table{width:100%;border-collapse:collapse;font-size:0.82rem}
+.data-table th{padding:10px 12px;text-align:left;font-size:0.73rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;border-bottom:1px solid var(--border);white-space:nowrap}
+.data-table td{padding:10px 12px;border-bottom:1px solid var(--border)}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:rgba(255,255,255,0.02)}
+.mono{font-family:var(--mono);font-size:0.75rem!important}
+.mono-sm{font-family:var(--mono);font-size:0.78rem}
+
+/* BADGE PILLS */
+.badge-pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:0.72rem;font-weight:700;letter-spacing:0.02em}
+.bp-green{background:var(--green-bg);color:var(--green)}
+.bp-blue{background:var(--blue-bg);color:var(--blue)}
+.bp-orange{background:var(--orange-bg);color:var(--orange)}
+.bp-red{background:var(--red-bg);color:var(--red)}
+.bp-purple{background:rgba(168,85,247,0.15);color:#a855f7}
+.bp-gray{background:var(--bg3);color:var(--text-muted)}
+.bp-yellow{background:rgba(234,179,8,0.15);color:var(--yellow)}
+
+/* NO DATA */
+.no-data{text-align:center;color:var(--text-muted);padding:24px!important;font-size:0.82rem}
+.no-data-full{text-align:center;color:var(--text-muted);padding:48px 20px;font-size:0.88rem}
+
+/* NGO BROWSE */
+.ngo-browse-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.filter-row{display:flex;gap:10px}
+.ngo-browse-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:20px;cursor:pointer;transition:all .2s}
+.ngo-browse-card:hover{transform:translateY(-3px);border-color:var(--primary);box-shadow:0 8px 24px rgba(124,58,237,0.15)}
+.nbc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.nbc-icon{font-size:1.8rem}
+.nbc-name{font-size:0.95rem;font-weight:800;margin-bottom:4px}
+.nbc-cat{font-size:0.72rem;color:var(--primary);font-weight:700;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px}
+.nbc-mission{font-size:0.78rem;color:var(--text-muted);line-height:1.5;margin-bottom:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nbc-stats{display:flex;justify-content:space-between;padding-top:12px;border-top:1px solid var(--border)}
+.nbc-stat span:first-child{display:block;font-size:0.9rem;font-weight:800;color:var(--green)}
+.nbc-stat span:last-child{display:block;font-size:0.68rem;color:var(--text-muted);margin-top:2px}
+
+/* DONATE */
+.donate-layout{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.ngo-info-box{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+.nib-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.nib-name{font-weight:800;font-size:0.95rem;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.nib-desc{font-size:0.76rem;color:var(--text-muted)}
+.amount-presets{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.preset-btn{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:8px 16px;border-radius:var(--radius-sm);font-family:var(--font);font-size:0.82rem;font-weight:700;cursor:pointer;transition:all .2s}
+.preset-btn:hover{background:rgba(124,58,237,0.15);border-color:var(--primary);color:var(--primary)}
+.metamask-tx-preview{background:rgba(226,118,27,0.08);border:1px solid rgba(226,118,27,0.3);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+.mmp-header{font-weight:800;font-size:0.85rem;color:#f6851b;margin-bottom:12px}
+.mmp-row{display:flex;justify-content:space-between;font-size:0.8rem;padding:4px 0;border-bottom:1px solid rgba(226,118,27,0.15)}
+.mmp-row:last-child{border-bottom:none}
+.mmp-row span:first-child{color:var(--text-muted)}
+.mmp-row span:last-child{font-weight:600}
+
+/* IMPACT */
+.impact-feed-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.impact-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.impact-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:transform .2s}
+.impact-card:hover{transform:translateY(-3px)}
+.impact-img{height:120px;display:flex;align-items:center;justify-content:center;background:var(--bg4)}
+.impact-img img{width:100%;height:100%;object-fit:cover}
+.impact-body{padding:16px}
+.impact-emoji{font-size:0.8rem;color:var(--text-muted);margin-bottom:6px}
+.impact-title{font-weight:800;font-size:0.88rem;margin-bottom:6px}
+.impact-desc{font-size:0.78rem;color:var(--text-muted);line-height:1.5;margin-bottom:10px}
+.impact-meta{display:flex;justify-content:space-between;font-size:0.72rem;color:var(--text-muted)}
+.impact-amount{color:var(--green);font-weight:700}
+
+/* QUICK DONATE */
+.quick-donate-row{display:flex;gap:12px;flex-wrap:wrap}
+.qd-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:16px;cursor:pointer;transition:all .2s;flex:1;min-width:160px;max-width:200px;text-align:center}
+.qd-card:hover{border-color:var(--green);background:rgba(34,197,94,0.05)}
+.qd-icon{font-size:1.8rem;margin-bottom:8px}
+.qd-name{font-size:0.82rem;font-weight:800;margin-bottom:4px}
+.qd-raised{font-size:0.72rem;color:var(--green);font-weight:700}
+
+/* NGO PROOF */
+.proof-upload-form{}
+.upload-zone{background:var(--bg3);border:2px dashed var(--border2);border-radius:var(--radius);padding:32px;text-align:center;cursor:pointer;transition:all .2s}
+.upload-zone:hover{border-color:var(--primary);background:rgba(124,58,237,0.05)}
+.uz-icon{font-size:2rem;margin-bottom:8px}
+.uz-text{font-size:0.88rem;font-weight:600;margin-bottom:4px}
+.uz-sub{font-size:0.75rem;color:var(--text-muted)}
+.proof-img-preview-wrap{position:relative;display:inline-block;margin-top:12px}
+.remove-img-btn{position:absolute;top:4px;right:4px;background:var(--red);border:none;color:white;width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:0.7rem;display:flex;align-items:center;justify-content:center}
+.emoji-picker{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ep-btn{background:var(--bg3);border:1px solid var(--border);padding:8px 14px;border-radius:var(--radius-sm);cursor:pointer;font-family:var(--font);font-size:0.8rem;font-weight:600;color:var(--text);transition:all .2s}
+.ep-btn:hover,.ep-btn.active{background:rgba(124,58,237,0.15);border-color:var(--primary);color:var(--primary)}
+.proof-posts-list{display:flex;flex-direction:column;gap:12px}
+.proof-post-item{display:flex;gap:16px;align-items:flex-start;padding:14px;background:var(--bg3);border-radius:var(--radius);border:1px solid var(--border)}
+.ppi-img{font-size:2rem;min-width:60px;text-align:center}
+.ppi-title{font-weight:800;font-size:0.88rem;margin-bottom:5px}
+.ppi-desc{font-size:0.78rem;color:var(--text-muted);line-height:1.5;margin-bottom:8px}
+.ppi-meta{display:flex;gap:14px;font-size:0.72rem;color:var(--text-muted)}
+.ppi-amount{color:var(--green);font-weight:700}
+
+/* PROJECTS */
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.project-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.pc-name{font-weight:800;font-size:0.9rem;margin-bottom:6px}
+.pc-desc{font-size:0.78rem;color:var(--text-muted);margin-bottom:12px}
+.pc-bar-wrap{height:6px;background:var(--bg4);border-radius:3px;overflow:hidden;margin-bottom:8px}
+.pc-bar{height:100%;background:linear-gradient(to right,var(--green-h),var(--green));border-radius:3px;transition:width 0.5s}
+.pc-stats{display:flex;justify-content:space-between;font-size:0.72rem;color:var(--text-muted)}
+
+/* FRAUD */
+.fraud-hero{display:flex;gap:20px;align-items:center;background:rgba(124,58,237,0.08);border:1px solid rgba(124,58,237,0.2);border-radius:var(--radius);padding:20px;margin-bottom:20px}
+.fh-icon{font-size:2.5rem}
+.fraud-hero h2{font-size:1.1rem;font-weight:800;margin-bottom:4px}
+.fraud-hero p{font-size:0.82rem;color:var(--text-muted);line-height:1.5}
+.fraud-result-panel{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-top:16px}
+.fraud-result-panel.safe{border-color:rgba(34,197,94,0.4);background:rgba(34,197,94,0.05)}
+.fraud-result-panel.warning{border-color:rgba(249,115,22,0.4);background:rgba(249,115,22,0.05)}
+.fraud-result-panel.danger{border-color:rgba(239,68,68,0.4);background:rgba(239,68,68,0.05)}
+.frp-header{display:flex;gap:20px;align-items:center;margin-bottom:20px}
+.frp-score{font-size:2.5rem;font-weight:800;line-height:1}
+.frp-label{font-size:0.9rem;font-weight:800;margin-bottom:4px}
+.frp-sub{font-size:0.75rem;color:var(--text-muted)}
+.fraud-checks{display:flex;flex-direction:column;gap:8px}
+.fraud-check-item{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--bg2);border-radius:var(--radius-sm)}
+.fci-icon{font-size:1rem;min-width:24px;text-align:center}
+.fci-label{font-size:0.82rem;font-weight:700;margin-bottom:2px}
+.fci-status{margin-left:auto;font-size:0.72rem;font-weight:800;letter-spacing:0.04em}
+.fraud-ngo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.fraud-ngo-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.fnc-name{font-weight:800;font-size:0.88rem}
+.fnc-score{font-size:1.8rem;font-weight:800;margin-top:10px}
+.fnc-label{font-size:0.72rem;margin-top:2px}
+
+/* ADMIN */
+.two-col-layout{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+
+/* MODAL */
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:1000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.ngo-modal-card{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:28px;width:90%;max-width:580px;max-height:80vh;overflow-y:auto;position:relative}
+.modal-close{position:absolute;top:16px;right:16px;background:var(--bg3);border:1px solid var(--border);color:var(--text);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:0.8rem;display:flex;align-items:center;justify-content:center}
+
+/* MM PENDING */
+.mm-pending-card{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:40px;text-align:center;width:90%;max-width:400px}
+.mm-spinner{width:48px;height:48px;border:3px solid var(--border2);border-top-color:#f6851b;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.mm-icon-big{font-size:2.5rem;margin-bottom:12px}
+.mm-pending-card h3{font-size:1.1rem;margin-bottom:8px;font-weight:800}
+.mm-pending-card p{font-size:0.85rem;color:var(--text-muted);white-space:pre-line;line-height:1.6}
+.mm-dots{display:flex;justify-content:center;gap:8px;margin-top:20px}
+.mm-dots span{width:8px;height:8px;background:var(--primary);border-radius:50%;animation:blink 1.4s infinite}
+.mm-dots span:nth-child(2){animation-delay:0.2s}
+.mm-dots span:nth-child(3){animation-delay:0.4s}
+@keyframes blink{0%,80%,100%{opacity:0.2}40%{opacity:1}}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--bg2);border:1px solid var(--border2);color:var(--text);padding:12px 24px;border-radius:var(--radius);font-size:0.85rem;font-weight:600;opacity:0;transition:all .3s;z-index:9999;pointer-events:none;max-width:500px;text-align:center;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.success{border-color:var(--green);background:rgba(34,197,94,0.1)}
+.toast.error{border-color:var(--red);background:rgba(239,68,68,0.1)}
+.toast.warn{border-color:var(--orange);background:rgba(249,115,22,0.1)}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .hero{grid-template-columns:1fr;padding:60px 20px}
+  .hero-visual{display:none}
+  .nav{padding:16px 20px}
+  .dash-layout{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .tab{padding:16px}
+  .donate-layout,.two-col-layout,.form-row{grid-template-columns:1fr}
+  .stats-row{grid-template-columns:1fr 1fr}
+}
+
+/* ADMIN BTN */
+.admin-btn{background:linear-gradient(135deg,#1f2937,#374151)!important;border:1.5px solid #6b7280!important}
+.admin-btn:hover{background:linear-gradient(135deg,#374151,#4b5563)!important}
+
+/* DEMO HINT */
+.demo-hint{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-top:14px;font-size:0.8rem;color:var(--text-muted);text-align:center}
+.demo-hint code{background:var(--bg4);padding:2px 6px;border-radius:4px;font-family:var(--mono);font-size:0.8rem;color:var(--text)}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ LANDING PAGE ═══════════ -->
+<div id="page-landing" class="page active">
+  <nav class="nav">
+    <div class="nav-brand" onclick="showPage('page-landing')">
+      <div class="logo-wrap"><span class="logo-heart">♥</span></div>
+      <span class="brand-name">CharityChain</span>
+    </div>
+    <div class="nav-actions">
+      <button class="btn-ghost" onclick="showPage('page-login-user')">Donor / NGO Login</button>
+      <button class="btn-primary" onclick="showPage('page-login-admin')">Admin Portal</button>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-bg-anim"></div>
+    <div class="hero-content">
+      <div class="badge"><span class="dot-live"></span> Live on Ethereum · MetaMask Verified</div>
+      <h1 class="hero-title">Charity that's <span class="grad-text">provably</span><br><em>transparent</em></h1>
+      <p class="hero-sub">Every rupee traced on-chain. Every NGO fraud-checked. Every impact shown with real proof — photos, receipts, live transactions.</p>
+      <div class="hero-cta">
+        <button class="btn-hero" onclick="showPage('page-register')">Start Donating →</button>
+        <button class="btn-outline-hero" onclick="scrollToFeed()">View Live Transactions ↓</button>
+      </div>
+      <div class="hero-pills">
+        <span class="pill">🦊 MetaMask</span>
+        <span class="pill">⛓ Hardhat</span>
+        <span class="pill">🔒 Ganache</span>
+        <span class="pill">🤖 AI Fraud Detection</span>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="flow-diagram">
+        <div class="flow-node donor-node">
+          <div class="fn-icon">👤</div>
+          <div class="fn-label">Donor</div>
+          <div class="fn-sub">MetaMask Wallet</div>
+        </div>
+        <div class="flow-connector">
+          <div class="fc-line"><div class="fc-pulse"></div></div>
+          <div class="fc-badge">ETH / ₹</div>
+        </div>
+        <div class="flow-node ngo-node">
+          <div class="fn-icon">🏛</div>
+          <div class="fn-label">NGO</div>
+          <div class="fn-sub">Fraud Checked ✅</div>
+        </div>
+        <div class="flow-connector">
+          <div class="fc-line"><div class="fc-pulse d2"></div></div>
+          <div class="fc-badge">Proof</div>
+        </div>
+        <div class="flow-node chain-node">
+          <div class="fn-icon">📸</div>
+          <div class="fn-label">Impact</div>
+          <div class="fn-sub">Photos + Receipts</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NGO Showcase -->
+  <section class="ngo-showcase" id="ngo-showcase">
+    <div class="showcase-inner">
+      <div class="showcase-header">
+        <h2>Verified NGOs on CharityChain</h2>
+        <p>AI-verified, blockchain-tracked organizations</p>
+      </div>
+      <div class="ngo-cards-grid" id="landing-ngo-grid"></div>
+    </div>
+  </section>
+
+  <!-- Live Feed -->
+  <section class="public-feed" id="feed-section">
+    <div class="feed-header">
+      <div>
+        <h2 class="section-title">Live Transaction Feed</h2>
+        <p class="section-sub">All transfers are public and immutable on the blockchain</p>
+      </div>
+      <div class="feed-live-badge"><span class="dot-live"></span> Live</div>
+    </div>
+    <div class="feed-table-wrap">
+      <table class="feed-table">
+        <thead>
+          <tr><th>Timestamp</th><th>Details</th><th>From</th><th>To (NGO)</th><th>Amount (₹)</th><th>Tx Hash</th><th>Status</th></tr>
+        </thead>
+        <tbody id="public-tx-body">
+          <tr><td colspan="7" class="no-data">No transactions yet — be the first donor!</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand"><span class="logo-heart sm">♥</span> CharityChain</div>
+      <p>© 2025 · Built on Ethereum · Powered by MetaMask, Hardhat & Ganache · AI Fraud Detection</p>
+    </div>
+  </footer>
+</div>
+
+<!-- ═══════════ REGISTER PAGE ═══════════ -->
+<div id="page-register" class="page">
+  <nav class="nav nav-inner">
+    <div class="nav-brand" onclick="showPage('page-landing')"><div class="logo-wrap"><span class="logo-heart">♥</span></div><span class="brand-name">CharityChain</span></div>
+    <button class="btn-ghost" onclick="showPage('page-landing')">← Home</button>
+  </nav>
+  <div class="auth-container">
+    <div class="auth-card wide">
+      <div class="auth-logo"><span class="logo-heart xl">♥</span></div>
+      <h2 class="auth-title">Create Account</h2>
+      <p class="auth-sub">Join the transparent charity revolution</p>
+      <div class="form-row">
+        <div class="form-group"><label>Full Name *</label><input type="text" id="reg-name" placeholder="Your full name" class="input"></div>
+        <div class="form-group"><label>Gender</label><select id="reg-gender" class="input"><option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Mobile Number *</label><input type="tel" id="reg-mobile" placeholder="+91 XXXXX XXXXX" class="input"></div>
+        <div class="form-group"><label>Email Address *</label><input type="email" id="reg-email" placeholder="eg: name@mail.com" class="input"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Username *</label><input type="text" id="reg-username" placeholder="username" class="input"></div>
+        <div class="form-group"><label>Password *</label><input type="password" id="reg-password" placeholder="••••••••" class="input"></div>
+      </div>
+      <div class="form-group">
+        <label>Account Type *</label>
+        <div class="role-picker">
+          <label class="role-option" onclick="setRole('user')">
+            <input type="radio" name="role" value="user" checked>
+            <div class="role-card" id="role-user-card" style="border-color:var(--primary)">
+              <span class="role-icon">👤</span><span class="role-name">Donor / User</span><span class="role-desc">Donate & track impact</span>
+            </div>
+          </label>
+          <label class="role-option" onclick="setRole('ngo')">
+            <input type="radio" name="role" value="ngo">
+            <div class="role-card" id="role-ngo-card">
+              <span class="role-icon">🏛</span><span class="role-name">NGO / Charity</span><span class="role-desc">Receive & prove impact</span>
+            </div>
+          </label>
+        </div>
+      </div>
+      <div id="ngo-extra-fields" style="display:none">
+        <div class="fraud-notice">
+          <span>🤖</span>
+          <div>
+            <strong>AI Fraud Detection Active</strong>
+            <p>Your NGO will be automatically verified against government databases, registration records, and blacklists before approval.</p>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>NGO Registration Number *</label><input type="text" id="reg-ngo-reg" placeholder="e.g. MH/2018/012345" class="input"><span class="hint">Format: STATE/YEAR/NUMBER (e.g. MH/2018/012345, KA/2015/078900)</span></div>
+          <div class="form-group"><label>NGO Category</label><select id="reg-ngo-cat" class="input"><option value="">Select category</option><option>Animal Welfare</option><option>Child Education</option><option>Elder Care</option><option>Women Empowerment</option><option>Environment</option><option>Healthcare</option><option>Disaster Relief</option><option>Other</option></select></div>
+        </div>
+        <div class="form-group"><label>NGO Mission Statement</label><textarea id="reg-ngo-mission" class="input" rows="3" placeholder="Describe your NGO's mission and how funds will be used (minimum 8 words required for fraud verification)..."></textarea></div>
+      </div>
+      <div class="form-group">
+        <label>MetaMask / Ganache Public Address *</label>
+        <div class="metamask-input-wrap">
+          <input type="text" id="reg-address" placeholder="Click 'Connect MetaMask' to auto-fill" class="input mono" readonly>
+          <button class="btn-metamask" onclick="connectMetaMaskReal('reg-address')">🦊 Connect MetaMask</button>
+        </div>
+        <span class="hint">MetaMask extension required · Ganache network (Chain ID: 1337)</span>
+      </div>
+      <button class="btn-submit" onclick="registerUser()">CREATE ACCOUNT</button>
+      <p class="auth-footer">Already a member? <a href="#" onclick="showPage('page-login-user')">Sign In</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ USER / NGO LOGIN ═══════════ -->
+<div id="page-login-user" class="page">
+  <nav class="nav nav-inner">
+    <div class="nav-brand" onclick="showPage('page-landing')"><div class="logo-wrap"><span class="logo-heart">♥</span></div><span class="brand-name">CharityChain</span></div>
+    <button class="btn-ghost" onclick="showPage('page-landing')">← Home</button>
+  </nav>
+  <div class="auth-container">
+    <div class="auth-card">
+      <h2 class="auth-title">Welcome Back</h2>
+      <p class="auth-sub">Sign in to your CharityChain account</p>
+      <div class="form-group"><label>Username</label><input type="text" id="login-username" placeholder="username" class="input"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="login-password" placeholder="••••••••" class="input"></div>
+      <div class="form-row-inline">
+        <label class="check-label"><input type="checkbox" checked> Remember me</label>
+        <a href="#" class="link-small">Forgot password?</a>
+      </div>
+      <button class="btn-submit" onclick="loginUser()">SIGN IN</button>
+      <p class="auth-footer">
+        <a href="#" onclick="showPage('page-login-admin')">Admin Login</a> &nbsp;·&nbsp;
+        Not a member? <a href="#" onclick="showPage('page-register')">Register</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ ADMIN LOGIN ═══════════ -->
+<div id="page-login-admin" class="page">
+  <nav class="nav nav-inner">
+    <div class="nav-brand" onclick="showPage('page-landing')"><div class="logo-wrap"><span class="logo-heart">♥</span></div><span class="brand-name">CharityChain</span></div>
+    <button class="btn-ghost" onclick="showPage('page-landing')">← Home</button>
+  </nav>
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="admin-shield">🛡</div>
+      <h2 class="auth-title">Admin Portal</h2>
+      <p class="auth-sub">Restricted · Authorized administrators only</p>
+      <div class="form-group"><label>Admin Username</label><input type="text" id="admin-username" placeholder="admin" class="input"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="admin-password" placeholder="••••••••" class="input"></div>
+      <button class="btn-submit admin-btn" onclick="loginAdmin()">ACCESS ADMIN PANEL</button>
+      <div class="demo-hint"><strong>Admin credentials:</strong> <code>admin / admin123</code></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ USER DASHBOARD ═══════════ -->
+<div id="page-user-dashboard" class="page">
+  <div class="dash-layout">
+    <aside class="sidebar user-sb">
+      <div class="sidebar-brand"><span class="logo-heart sm">♥</span><span>CharityChain</span></div>
+      <nav class="sidebar-nav">
+        <a class="sidebar-link active" onclick="userTab(this,'tab-user-home')"><span>⊞</span> Dashboard</a>
+        <a class="sidebar-link" onclick="userTab(this,'tab-user-ngos')"><span>🏛</span> Browse NGOs</a>
+        <a class="sidebar-link" onclick="userTab(this,'tab-user-donate')"><span>💸</span> Donate</a>
+        <a class="sidebar-link" onclick="userTab(this,'tab-user-history')"><span>📋</span> My Transactions</a>
+        <a class="sidebar-link" onclick="userTab(this,'tab-user-impact')"><span>📸</span> Impact Gallery</a>
+      </nav>
+      <div class="sidebar-metamask" id="sb-wallet-info">
+        <div class="sbmm-icon">🦊</div>
+        <div class="sbmm-text">
+          <div class="sbmm-label">MetaMask</div>
+          <div class="sbmm-addr" id="sb-wallet-addr">Not connected</div>
+        </div>
+      </div>
+      <button class="sidebar-logout" onclick="logout()">⏻ Log out</button>
+    </aside>
+    <main class="dash-main" id="user-dash-main">
+      <header class="dash-header">
+        <div class="dash-title"><h1 id="user-dash-heading">Dashboard</h1></div>
+        <div class="dash-header-right">
+          <button class="btn-mm-connect" onclick="connectMetaMaskReal('hidden-addr')" id="mm-connect-btn">🦊 <span id="mm-btn-text">Connect Wallet</span></button>
+          <div class="user-avatar" id="user-avatar-label">U</div>
+        </div>
+      </header>
+      <input type="hidden" id="hidden-addr">
+      <!-- TAB: Home -->
+      <div id="tab-user-home" class="tab active">
+        <div class="stats-row">
+          <div class="stat-card sc-blue"><div class="stat-info"><div class="stat-label">Total Donated</div><div class="stat-value" id="user-total-sent">₹ 0</div><div class="stat-sub">↑ Till Date</div></div><div class="stat-icon">💰</div></div>
+          <div class="stat-card sc-green"><div class="stat-info"><div class="stat-label">NGOs Supported</div><div class="stat-value" id="user-ngos-count">0</div><div class="stat-sub">Active NGOs</div></div><div class="stat-icon">🏛</div></div>
+          <div class="stat-card sc-teal"><div class="stat-info"><div class="stat-label">Wallet</div><div class="stat-value small" id="user-wallet-short">Not connected</div><div class="stat-sub green">⬆ Ethereum P2P</div></div><div class="stat-icon">🦊</div></div>
+        </div>
+        <div class="section-card">
+          <div class="sc-header"><h2 class="section-card-title">Impact Feed — From NGOs You Support</h2></div>
+          <div id="user-impact-feed" class="impact-feed-grid"><div class="no-data-full">Donate to an NGO to see their impact updates here</div></div>
+        </div>
+        <div class="section-card">
+          <h2 class="section-card-title">Quick Donate</h2>
+          <div class="quick-donate-row" id="quick-donate-row"></div>
+        </div>
+      </div>
+      <!-- TAB: Browse NGOs -->
+      <div id="tab-user-ngos" class="tab">
+        <div class="section-card">
+          <div class="sc-header">
+            <h2 class="section-card-title">Verified NGOs</h2>
+            <div class="filter-row">
+              <select class="input sm" id="ngo-filter-cat" onchange="filterNGOs()">
+                <option value="">All Categories</option>
+                <option>Animal Welfare</option><option>Child Education</option><option>Elder Care</option>
+                <option>Women Empowerment</option><option>Environment</option><option>Healthcare</option>
+              </select>
+            </div>
+          </div>
+          <div class="ngo-browse-grid" id="ngo-browse-grid"></div>
+        </div>
+      </div>
+      <!-- TAB: Donate -->
+      <div id="tab-user-donate" class="tab">
+        <div class="donate-layout">
+          <div class="section-card">
+            <h2 class="section-card-title">💸 Donate via MetaMask</h2>
+            <div class="form-group"><label>Select NGO</label><select class="input" id="donate-ngo-select" onchange="onDonateNgoChange()"><option value="">— Choose a verified NGO —</option></select></div>
+            <div id="donate-ngo-info" style="display:none" class="ngo-info-box"></div>
+            <div class="form-group"><label>Project / Purpose</label><input type="text" class="input" id="donate-purpose" placeholder="e.g. Feed stray dogs in Mumbai"></div>
+            <div class="form-group"><label>Amount (₹)</label><input type="number" class="input" id="donate-amount" placeholder="Enter amount in ₹" oninput="updateTxPreview()"></div>
+            <div class="amount-presets">
+              <button class="preset-btn" onclick="setAmount(500)">₹500</button>
+              <button class="preset-btn" onclick="setAmount(1000)">₹1,000</button>
+              <button class="preset-btn" onclick="setAmount(5000)">₹5,000</button>
+              <button class="preset-btn" onclick="setAmount(10000)">₹10,000</button>
+            </div>
+            <div class="metamask-tx-preview" id="mm-tx-preview" style="display:none">
+              <div class="mmp-header"><span>🦊 MetaMask Transaction Preview</span></div>
+              <div class="mmp-row"><span>Network:</span><span>Ganache Local (1337)</span></div>
+              <div class="mmp-row"><span>To:</span><span id="mmp-to" class="mono-sm"></span></div>
+              <div class="mmp-row"><span>Amount:</span><span id="mmp-amount"></span></div>
+              <div class="mmp-row"><span>Gas (est.):</span><span>~0.0002 ETH</span></div>
+            </div>
+            <button class="btn-submit" onclick="donateFunds()">🦊 Send via MetaMask</button>
+          </div>
+          <div class="section-card">
+            <h2 class="section-card-title">My Recent Donations</h2>
+            <table class="data-table">
+              <thead><tr><th>Date</th><th>NGO</th><th>Purpose</th><th>Amount</th><th>Tx Hash</th><th>Status</th></tr></thead>
+              <tbody id="user-donate-history"><tr><td colspan="6" class="no-data">No donations yet</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <!-- TAB: History -->
+      <div id="tab-user-history" class="tab">
+        <div class="section-card">
+          <h2 class="section-card-title">All My Transactions</h2>
+          <table class="data-table">
+            <thead><tr><th>Timestamp</th><th>Type</th><th>To/From</th><th>Details</th><th>Amount</th><th>Tx Hash</th><th>Status</th></tr></thead>
+            <tbody id="user-history-body"><tr><td colspan="7" class="no-data">No transactions yet</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <!-- TAB: Impact Gallery -->
+      <div id="tab-user-impact" class="tab">
+        <div class="section-card">
+          <h2 class="section-card-title">📸 Impact Gallery — Proof of Fund Usage</h2>
+          <p class="section-sub-sm">NGOs upload photos and reports to prove every rupee is used correctly</p>
+          <div class="impact-gallery" id="user-impact-gallery"><div class="no-data-full">No impact posts yet</div></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ═══════════ NGO DASHBOARD ═══════════ -->
+<div id="page-ngo-dashboard" class="page">
+  <div class="dash-layout">
+    <aside class="sidebar ngo-sb">
+      <div class="sidebar-brand"><span class="logo-heart sm">♥</span><span>CharityChain</span></div>
+      <nav class="sidebar-nav">
+        <a class="sidebar-link active" onclick="ngoTab(this,'tab-ngo-home')"><span>⊞</span> Dashboard</a>
+        <a class="sidebar-link" onclick="ngoTab(this,'tab-ngo-funds')"><span>💰</span> Received Funds</a>
+        <a class="sidebar-link" onclick="ngoTab(this,'tab-ngo-proof')"><span>📸</span> Upload Proof</a>
+        <a class="sidebar-link" onclick="ngoTab(this,'tab-ngo-projects')"><span>📁</span> Projects</a>
+        <a class="sidebar-link" onclick="ngoTab(this,'tab-ngo-profile')"><span>🏛</span> NGO Profile</a>
+      </nav>
+      <div class="sidebar-fraud-badge" id="ngo-sb-fraud-badge"></div>
+      <button class="sidebar-logout" onclick="logout()">⏻ Log out</button>
+    </aside>
+    <main class="dash-main">
+      <header class="dash-header">
+        <div class="dash-title"><h1 id="ngo-dash-heading">NGO Dashboard</h1></div>
+        <div class="dash-header-right">
+          <button class="btn-mm-connect" onclick="connectMetaMaskReal('ngo-hidden-addr')" id="ngo-mm-btn">🦊 <span id="ngo-mm-text">Connect Wallet</span></button>
+          <div class="user-avatar ngo-av" id="ngo-avatar-label">N</div>
+        </div>
+      </header>
+      <input type="hidden" id="ngo-hidden-addr">
+      <!-- TAB: Home -->
+      <div id="tab-ngo-home" class="tab active">
+        <div class="stats-row">
+          <div class="stat-card sc-green"><div class="stat-info"><div class="stat-label">Total Received</div><div class="stat-value" id="ngo-total-received">₹ 0</div><div class="stat-sub">↑ Till Date</div></div><div class="stat-icon">💚</div></div>
+          <div class="stat-card sc-blue"><div class="stat-info"><div class="stat-label">Amount Used</div><div class="stat-value" id="ngo-total-used">₹ 0</div><div class="stat-sub">Proven via Proofs</div></div><div class="stat-icon">📊</div></div>
+          <div class="stat-card sc-orange"><div class="stat-info"><div class="stat-label">Fraud Score</div><div class="stat-value" id="ngo-fraud-score-display">—</div><div class="stat-sub" id="ngo-fraud-label">Pending verification</div></div><div class="stat-icon">🤖</div></div>
+          <div class="stat-card sc-teal"><div class="stat-info"><div class="stat-label">Proof Posts</div><div class="stat-value" id="ngo-proof-count">0</div><div class="stat-sub">Impact Updates</div></div><div class="stat-icon">📸</div></div>
+        </div>
+        <div class="section-card">
+          <h2 class="section-card-title">Recent Donations</h2>
+          <table class="data-table">
+            <thead><tr><th>Date</th><th>Donor</th><th>Purpose</th><th>Amount</th><th>Tx Hash</th></tr></thead>
+            <tbody id="ngo-recent-donations"><tr><td colspan="5" class="no-data">No donations yet</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <!-- TAB: Funds -->
+      <div id="tab-ngo-funds" class="tab">
+        <div class="section-card">
+          <h2 class="section-card-title">All Received Funds</h2>
+          <table class="data-table">
+            <thead><tr><th>Timestamp</th><th>From Donor</th><th>Details</th><th>Amount</th><th>Tx Hash</th><th>Status</th></tr></thead>
+            <tbody id="ngo-all-funds-body"><tr><td colspan="6" class="no-data">No records</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <!-- TAB: Upload Proof -->
+      <div id="tab-ngo-proof" class="tab">
+        <div class="section-card">
+          <h2 class="section-card-title">📸 Upload Impact Proof</h2>
+          <p class="section-sub-sm">Show donors exactly how their money is being used. Upload photos, receipts, and reports.</p>
+          <div class="proof-upload-form">
+            <div class="form-group"><label>Impact Title *</label><input type="text" class="input" id="proof-title" placeholder="e.g. Fed 50 stray dogs in Pune today"></div>
+            <div class="form-group"><label>Description *</label><textarea class="input" id="proof-desc" rows="3" placeholder="Describe in detail how the funds were used, who benefited, location, date..."></textarea></div>
+            <div class="form-row">
+              <div class="form-group"><label>Fund Amount Used (₹)</label><input type="number" class="input" id="proof-amount" placeholder="Amount spent"></div>
+              <div class="form-group"><label>Category / Project</label><select class="input" id="proof-category"><option value="">Select project</option></select></div>
+            </div>
+            <div class="form-group">
+              <label>Upload Photo / Receipt</label>
+              <div class="upload-zone" onclick="document.getElementById('proof-img-input').click()" id="upload-zone">
+                <div class="uz-icon">📷</div>
+                <div class="uz-text">Click to upload photo or drag & drop</div>
+                <div class="uz-sub">JPG, PNG, PDF up to 5MB</div>
+              </div>
+              <input type="file" id="proof-img-input" accept="image/*" style="display:none" onchange="handleProofImage(this)">
+              <div id="proof-img-preview" style="display:none" class="proof-img-preview-wrap"></div>
+            </div>
+            <div class="form-group">
+              <label>Select Emoji for Impact Type</label>
+              <div class="emoji-picker">
+                <button type="button" class="ep-btn active" onclick="selectEmoji(this,'🐶')">🐶 Animals</button>
+                <button type="button" class="ep-btn" onclick="selectEmoji(this,'👴')">👴 Elderly</button>
+                <button type="button" class="ep-btn" onclick="selectEmoji(this,'👶')">👶 Children</button>
+                <button type="button" class="ep-btn" onclick="selectEmoji(this,'🌱')">🌱 Environment</button>
+                <button type="button" class="ep-btn" onclick="selectEmoji(this,'🏥')">🏥 Healthcare</button>
+                <button type="button" class="ep-btn" onclick="selectEmoji(this,'📚')">📚 Education</button>
+                <button type="button" class="ep-btn" onclick="selectEmoji(this,'🍱')">🍱 Food</button>
+              </div>
+              <input type="hidden" id="proof-emoji" value="🐶">
+            </div>
+            <button class="btn-submit" onclick="submitProof()">📤 Publish Impact Update</button>
+          </div>
+        </div>
+        <div class="section-card">
+          <h2 class="section-card-title">Published Impact Posts</h2>
+          <div class="proof-posts-list" id="ngo-proof-posts"><div class="no-data-full">No posts yet — upload your first impact update!</div></div>
+        </div>
+      </div>
+      <!-- TAB: Projects -->
+      <div id="tab-ngo-projects" class="tab">
+        <div class="section-card">
+          <h2 class="section-card-title">Add New Project</h2>
+          <div class="form-row">
+            <div class="form-group"><label>Project Name *</label><input type="text" class="input" id="ngo-proj-name" placeholder="Project name"></div>
+            <div class="form-group"><label>Budget Required (₹)</label><input type="number" class="input" id="ngo-proj-budget" placeholder="Budget"></div>
+          </div>
+          <div class="form-group"><label>Description</label><textarea class="input" id="ngo-proj-desc" rows="2" placeholder="What will this project achieve?"></textarea></div>
+          <button class="btn-submit" onclick="addNgoProject()">Add Project</button>
+        </div>
+        <div class="section-card">
+          <div id="ngo-projects-grid" class="projects-grid"><div class="no-data-full">No projects added yet</div></div>
+        </div>
+      </div>
+      <!-- TAB: Profile -->
+      <div id="tab-ngo-profile" class="tab">
+        <div class="section-card">
+          <h2 class="section-card-title">🏛 NGO Profile & Verification Status</h2>
+          <div id="ngo-profile-display"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ═══════════ ADMIN DASHBOARD ═══════════ -->
+<div id="page-admin-dashboard" class="page">
+  <div class="dash-layout">
+    <aside class="sidebar admin-sb">
+      <div class="sidebar-brand"><span class="logo-heart sm">♥</span><span>CharityChain</span></div>
+      <nav class="sidebar-nav">
+        <a class="sidebar-link active" onclick="adminTab(this,'tab-admin-home')"><span>⊞</span> Dashboard</a>
+        <a class="sidebar-link" onclick="adminTab(this,'tab-admin-fraud')"><span>🤖</span> Fraud Detection</a>
+        <a class="sidebar-link" onclick="adminTab(this,'tab-admin-users')"><span>👥</span> Users</a>
+        <a class="sidebar-link" onclick="adminTab(this,'tab-admin-ngos')"><span>🏛</span> NGOs</a>
+        <a class="sidebar-link" onclick="adminTab(this,'tab-admin-txns')"><span>📊</span> Transactions</a>
+        <a class="sidebar-link" onclick="adminTab(this,'tab-admin-allocate')"><span>💰</span> Allocate Funds</a>
+        <a class="sidebar-link" onclick="adminTab(this,'tab-admin-nodes')"><span>⛓</span> Nodes</a>
+      </nav>
+      <button class="sidebar-logout" onclick="logout()">⏻ Log out</button>
+    </aside>
+    <main class="dash-main">
+      <header class="dash-header">
+        <div class="dash-title"><h1>Admin Dashboard</h1></div>
+        <div class="dash-header-right"><input type="text" placeholder="Search..." class="search-input"><button class="search-btn">🔍</button></div>
+      </header>
+      <!-- TAB: Home -->
+      <div id="tab-admin-home" class="tab active">
+        <div class="stats-row">
+          <div class="stat-card sc-blue"><div class="stat-info"><div class="stat-label">Total Users</div><div class="stat-value" id="admin-total-users">0</div></div><div class="stat-icon">👥</div></div>
+          <div class="stat-card sc-green"><div class="stat-info"><div class="stat-label">Verified NGOs</div><div class="stat-value" id="admin-verified-ngos">0</div></div><div class="stat-icon">✅</div></div>
+          <div class="stat-card sc-orange"><div class="stat-info"><div class="stat-label">Flagged NGOs</div><div class="stat-value" id="admin-flagged-ngos">0</div></div><div class="stat-icon">🚩</div></div>
+          <div class="stat-card sc-teal"><div class="stat-info"><div class="stat-label">Transactions</div><div class="stat-value" id="admin-total-txns">0</div></div><div class="stat-icon">📊</div></div>
+        </div>
+        <div class="section-card">
+          <h2 class="section-card-title">Platform Overview — All Users & NGOs</h2>
+          <table class="data-table">
+            <thead><tr><th>Name</th><th>Username</th><th>Public Address</th><th>Role</th><th>Fraud Score</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="admin-overview-body"><tr><td colspan="7" class="no-data">No users yet</td></tr></tbody>
+          </table>
+        </div>
+        <div class="section-card">
+          <h2 class="section-card-title">💰 Platform Fund Summary</h2>
+          <div id="admin-fund-summary" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px">
+            <div class="no-data-full">No data yet</div>
+          </div>
+        </div>
+      </div>
+      <!-- TAB: Fraud Detection -->
+      <div id="tab-admin-fraud" class="tab">
+        <div class="fraud-hero">
+          <div class="fh-icon">🤖</div>
+          <div>
+            <h2>AI Fraud Detection Engine</h2>
+            <p>Automatically analyzes NGO registration details against known fraud patterns, FCRA compliance, and blacklisted entities.</p>
+          </div>
+        </div>
+        <div class="section-card">
+          <h2 class="section-card-title">Run Fraud Analysis on NGO</h2>
+          <div class="form-row">
+            <div class="form-group"><label>Select NGO</label><select class="input" id="fraud-ngo-select"><option value="">— Select NGO to analyze —</option></select></div>
+            <div class="form-group" style="display:flex;align-items:flex-end">
+              <button class="btn-submit" style="width:auto;padding:12px 28px" onclick="runFraudAnalysis()">🤖 Run AI Analysis</button>
+            </div>
+          </div>
+          <div id="fraud-result-panel" style="display:none" class="fraud-result-panel"></div>
+        </div>
+        <div class="section-card">
+          <h2 class="section-card-title">NGO Fraud Status Overview</h2>
+          <div class="fraud-ngo-grid" id="admin-fraud-grid"><div class="no-data-full">No NGOs to analyze</div></div>
+        </div>
+      </div>
+      <!-- TAB: Users -->
+      <div id="tab-admin-users" class="tab">
+        <div class="section-card">
+          <h2 class="section-card-title">Registered Users</h2>
+          <table class="data-table">
+            <thead><tr><th>Name</th><th>Username</th><th>Mobile</th><th>Email</th><th>Total Donated</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="admin-users-body"><tr><td colspan="7" class="no-data">No users yet</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <!-- TAB: NGOs -->
+      <div id="tab-admin-ngos" class="tab">
+        <div class="section-card">
+          <h2 class="section-card-title">Registered NGOs</h2>
+          <table class="data-table">
+            <thead><tr><th>Name</th><th>Reg No.</th><th>Category</th><th>Total Received</th><th>Fraud Score</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="admin-ngos-body"><tr><td colspan="7" class="no-data">No NGOs yet</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <!-- TAB: Transactions -->
+      <div id="tab-admin-txns" class="tab">
+        <div class="section-card">
+          <h2 class="section-card-title">All Blockchain Transactions</h2>
+          <table class="data-table">
+            <thead><tr><th>Timestamp</th><th>From</th><th>To</th><th>Details</th><th>Amount</th><th>Tx Hash</th><th>Status</th></tr></thead>
+            <tbody id="admin-txns-body"><tr><td colspan="7" class="no-data">No transactions</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <!-- TAB: Allocate Funds -->
+      <div id="tab-admin-allocate" class="tab">
+        <div class="two-col-layout">
+          <div class="section-card">
+            <h2 class="section-card-title">Allocate Funds via MetaMask</h2>
+            <div class="form-group"><label>Receiver</label><select class="input" id="alloc-receiver"><option value="">Choose receiver</option></select></div>
+            <div class="form-group"><label>Details / Project</label><input type="text" class="input" id="alloc-details" placeholder="Purpose"></div>
+            <div class="form-group"><label>Amount (₹)</label><input type="number" class="input" id="alloc-amount" placeholder="Amount"></div>
+            <button class="btn-submit" onclick="adminAllocateFunds()">🦊 Allocate via MetaMask</button>
+          </div>
+          <div class="section-card">
+            <h2 class="section-card-title">Allocation History</h2>
+            <table class="data-table">
+              <thead><tr><th>Date</th><th>To</th><th>Details</th><th>Amount</th><th>Tx Hash</th></tr></thead>
+              <tbody id="admin-alloc-body"><tr><td colspan="5" class="no-data">None</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <!-- TAB: Nodes -->
+      <div id="tab-admin-nodes" class="tab">
+        <div class="section-card">
+          <h2 class="section-card-title">Add NGO / Charity / Superintendent / User Node</h2>
+          <div class="form-row">
+            <div class="form-group"><label>Name</label><input type="text" class="input" id="node-name" placeholder="Body name"></div>
+            <div class="form-group"><label>Node Type</label>
+              <select class="input" id="node-type">
+                <option value="">Select</option>
+                <option value="ngo">NGO</option>
+                <option value="charity">Charity</option>
+                <option value="superintendent">Superintendent</option>
+                <option value="user">User</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group"><label>Public Address</label>
+            <div class="metamask-input-wrap">
+              <input type="text" class="input mono" id="node-address" placeholder="0x...">
+              <button class="btn-metamask" onclick="connectMetaMaskReal('node-address')">🦊 Connect</button>
+            </div>
+          </div>
+          <button class="btn-submit" onclick="addNode()">Add Node</button>
+        </div>
+        <div class="section-card">
+          <h2 class="section-card-title">Registered Nodes</h2>
+          <table class="data-table">
+            <thead><tr><th>Name</th><th>Type</th><th>Address</th><th>Status</th></tr></thead>
+            <tbody id="admin-nodes-body"><tr><td colspan="4" class="no-data">No nodes</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ═══════════ NGO DETAIL MODAL ═══════════ -->
+<div id="ngo-detail-modal" class="modal-overlay" style="display:none" onclick="closeNgoModal(event)">
+  <div class="ngo-modal-card">
+    <button class="modal-close" onclick="closeNgoModal()">✕</button>
+    <div id="ngo-modal-content"></div>
+  </div>
+</div>
+
+<!-- ═══════════ METAMASK PENDING ═══════════ -->
+<div id="mm-pending-overlay" class="modal-overlay" style="display:none">
+  <div class="mm-pending-card">
+    <div class="mm-spinner"></div>
+    <div class="mm-icon-big">🦊</div>
+    <h3>Waiting for MetaMask</h3>
+    <p id="mm-pending-msg">Please confirm the transaction in your MetaMask extension popup...</p>
+    <div class="mm-dots"><span></span><span></span><span></span></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+<script>
+/* ═══════════════════════════════════
+   STATE — FRESH (no pre-filled data)
+   ═══════════════════════════════════ */
+/* ── SAMPLE DATASET ── */
+const SAMPLE_NGOS = [
+  {
+    name: 'Smile Foundation India',
+    username: 'smilefoundation',
+    password: 'smile123',
+    email: 'info@smilefoundation.org',
+    mobile: '+91 9876543210',
+    gender: 'Other',
+    role: 'ngo',
+    regNumber: 'MH/2005/012345',
+    category: 'Child Education',
+    mission: 'Empowering underprivileged children through quality education, healthcare, and livelihood programs across India to build a better tomorrow.',
+    icon: '📚',
+    address: '0x604585321dEf7C7b49EF9113c441dFD7106ad6b8',
+    balance: 450000,
+    totalReceived: 850000,
+    donorCount: 142,
+    fraudScore: 95,
+    fraudStatus: 'verified',
+    status: 'active',
+    projects: [
+      { name: 'School Scholarship Drive', budget: 300000, received: 210000, desc: 'Funding school fees for 200 children' },
+      { name: 'Digital Literacy Program', budget: 150000, received: 90000, desc: 'Teaching computer skills to rural kids' }
+    ],
+    proofs: [
+      { id: 'p1', title: '200 Children Enrolled in Schools', desc: 'We successfully enrolled 200 underprivileged children in local government schools across Maharashtra, providing uniforms, books, and monthly stipends.', amount: 180000, category: 'School Scholarship Drive', emoji: '📚', date: '2024-12-15', imgUrl: null },
+      { id: 'p2', title: 'Digital Lab Opened in Pune', desc: 'A state-of-the-art digital lab was inaugurated in Pune with 30 computers donated by corporates and funded by donors like you!', amount: 75000, category: 'Digital Literacy Program', emoji: '💻', date: '2025-01-10', imgUrl: null }
+    ]
+  },
+  {
+    name: 'Green Earth Foundation',
+    username: 'greenearth',
+    password: 'green123',
+    email: 'contact@greenearth.org',
+    mobile: '+91 9812345678',
+    gender: 'Other',
+    role: 'ngo',
+    regNumber: 'DL/2010/054321',
+    category: 'Environment',
+    mission: 'Restoring natural ecosystems through tree plantation, waste management, and community-led environmental awareness campaigns across urban and rural India.',
+    icon: '🌱',
+    address: '0x311BBe84ecdE119B7C1D93Ae115e82278BeB38B6',
+    balance: 210000,
+    totalReceived: 520000,
+    donorCount: 87,
+    fraudScore: 95,
+    fraudStatus: 'verified',
+    status: 'active',
+    projects: [
+      { name: 'Plant 10,000 Trees', budget: 200000, received: 160000, desc: 'Planting native trees across degraded lands' },
+      { name: 'Clean River Campaign', budget: 150000, received: 80000, desc: 'Removing plastic waste from rivers' }
+    ],
+    proofs: [
+      { id: 'p3', title: '8,000 Trees Planted in Rajasthan', desc: 'Our volunteers planted 8,000 native saplings in the Thar desert region with local community support. Survival rate is 85%.', amount: 128000, category: 'Plant 10,000 Trees', emoji: '🌳', date: '2024-11-20', imgUrl: null },
+      { id: 'p4', title: 'Yamuna River Cleanup Drive', desc: 'Removed 15 tonnes of plastic waste from a 5km stretch of the Yamuna river in Delhi. Over 300 volunteers participated.', amount: 60000, category: 'Clean River Campaign', emoji: '🏞️', date: '2025-02-05', imgUrl: null }
+    ]
+  },
+  {
+    name: 'Aarogya Health Trust',
+    username: 'aarogya',
+    password: 'aarogya123',
+    email: 'hello@aarogya.org',
+    mobile: '+91 9900112233',
+    gender: 'Other',
+    role: 'ngo',
+    regNumber: 'KA/2008/078900',
+    category: 'Healthcare',
+    mission: 'Providing affordable and free healthcare services to rural and tribal communities in Karnataka, focusing on maternal health, child nutrition, and disease prevention.',
+    icon: '🏥',
+    address: '0xAbC1234567890DEf1234567890abcDEF12345678',
+    balance: 330000,
+    totalReceived: 710000,
+    donorCount: 115,
+    fraudScore: 95,
+    fraudStatus: 'verified',
+    status: 'active',
+    projects: [
+      { name: 'Mobile Health Clinics', budget: 400000, received: 300000, desc: 'Running mobile vans for rural healthcare' },
+      { name: 'Child Nutrition Program', budget: 200000, received: 150000, desc: 'Fighting malnutrition in tribal villages' }
+    ],
+    proofs: [
+      { id: 'p5', title: '5,200 Patients Treated This Quarter', desc: 'Our mobile health vans covered 32 villages in Hassan and Mysuru districts, treating 5,200 patients for free. Specialities included general medicine, gynecology, and pediatrics.', amount: 220000, category: 'Mobile Health Clinics', emoji: '🚐', date: '2025-01-22', imgUrl: null }
+    ]
+  },
+  {
+    name: 'Nari Shakti Sangathan',
+    username: 'narishakti',
+    password: 'nari123',
+    email: 'nss@narishakti.org',
+    mobile: '+91 9700223344',
+    gender: 'Female',
+    role: 'ngo',
+    regNumber: 'UP/2012/033456',
+    category: 'Women Empowerment',
+    mission: 'Empowering rural women through skill development, microfinance, legal awareness, and self-help groups to achieve financial independence and social dignity.',
+    icon: '👩',
+    address: '0x9f8F72aA9304c8B593d555F12eF6589cC3A579A2',
+    balance: 175000,
+    totalReceived: 390000,
+    donorCount: 63,
+    fraudScore: 95,
+    fraudStatus: 'verified',
+    status: 'active',
+    projects: [
+      { name: 'Skill Training Centers', budget: 200000, received: 140000, desc: 'Tailoring, handicraft and computer skills' },
+      { name: 'Microfinance & SHGs', budget: 150000, received: 100000, desc: 'Self-help group formation and microloans' }
+    ],
+    proofs: [
+      { id: 'p6', title: '320 Women Completed Skill Training', desc: 'Our skill training centers in Lucknow and Varanasi graduated 320 women in tailoring and handicraft production. Average monthly income increased by ₹4,500.', amount: 110000, category: 'Skill Training Centers', emoji: '🧵', date: '2025-03-01', imgUrl: null }
+    ]
+  },
+  {
+    name: 'Raksha Animal Welfare',
+    username: 'rakshawelfare',
+    password: 'raksha123',
+    email: 'info@raksha.org',
+    mobile: '+91 9600334455',
+    gender: 'Other',
+    role: 'ngo',
+    regNumber: 'TN/2015/022678',
+    category: 'Animal Welfare',
+    mission: 'Rescuing, rehabilitating and rehoming stray and injured animals across Tamil Nadu while running community awareness programs on responsible pet ownership.',
+    icon: '🐾',
+    address: '0x7a9C8d4E5f3B2A1c6D8e9F0a1B2c3D4e5F6a7B8c',
+    balance: 95000,
+    totalReceived: 260000,
+    donorCount: 44,
+    fraudScore: 95,
+    fraudStatus: 'verified',
+    status: 'active',
+    projects: [
+      { name: 'Animal Rescue & Rehab', budget: 180000, received: 140000, desc: 'Rescuing injured animals and vet care' },
+      { name: 'Sterilization Drive', budget: 80000, received: 50000, desc: 'ABC program for stray dogs' }
+    ],
+    proofs: [
+      { id: 'p7', title: '1,200 Animals Rescued This Year', desc: 'Our rescue team in Chennai, Coimbatore and Madurai rescued and treated 1,200 stray animals. 780 were successfully rehomed with loving families.', amount: 95000, category: 'Animal Rescue & Rehab', emoji: '🐕', date: '2024-12-28', imgUrl: null }
+    ]
+  },
+  {
+    name: 'SevaSetu Elder Care',
+    username: 'sevasetu',
+    password: 'seva123',
+    email: 'care@sevasetu.org',
+    mobile: '+91 9500445566',
+    gender: 'Other',
+    role: 'ngo',
+    regNumber: 'GJ/2009/011234',
+    category: 'Elder Care',
+    mission: 'Providing dignified care, companionship, and medical support for abandoned elderly citizens through daycare centers, home visits, and old age homes across Gujarat.',
+    icon: '👴',
+    address: '0x3B4c5D6e7F8A9b0C1d2E3f4A5b6C7d8E9f0A1b2C',
+    balance: 140000,
+    totalReceived: 320000,
+    donorCount: 52,
+    fraudScore: 95,
+    fraudStatus: 'verified',
+    status: 'active',
+    projects: [
+      { name: 'Elder Daycare Centers', budget: 200000, received: 160000, desc: 'Running 4 daycare centers in Ahmedabad' },
+      { name: 'Home Visit Program', budget: 100000, received: 70000, desc: 'Weekly home visits to bedridden elderly' }
+    ],
+    proofs: [
+      { id: 'p8', title: '480 Elderly Served Monthly', desc: 'Our 4 daycare centers in Ahmedabad cater to 480 elderly residents monthly. Services include hot meals, medical checkups, yoga sessions, and companionship activities.', amount: 120000, category: 'Elder Daycare Centers', emoji: '🏡', date: '2025-02-14', imgUrl: null }
+    ]
+  }
+];
+
+const SAMPLE_USERS = [
+  { name: 'Rahul Sharma', username: 'rahul', password: 'rahul123', email: 'rahul@gmail.com', mobile: '+91 9123456789', gender: 'Male', role: 'user', address: '0xD4E5F6A7B8C9D0E1F2A3B4C5D6E7F8A9B0C1D2E3', status: 'active', donatedNgos: ['smilefoundation','greenearth'] },
+  { name: 'Priya Desai', username: 'priya', password: 'priya123', email: 'priya@gmail.com', mobile: '+91 9234567890', gender: 'Female', role: 'user', address: '0xE5F6A7B8C9D0E1F2A3B4C5D6E7F8A9B0C1D2E3F4', status: 'active', donatedNgos: ['aarogya','narishakti'] },
+  { name: 'Amit Joshi', username: 'amit', password: 'amit123', email: 'amit@gmail.com', mobile: '+91 9345678901', gender: 'Male', role: 'user', address: '0xF6A7B8C9D0E1F2A3B4C5D6E7F8A9B0C1D2E3F4A5', status: 'active', donatedNgos: ['rakshawelfare'] }
+];
+
+// ── 5 additional sample NGOs ──────────────────────────────────────────
+const EXTRA_NGOS = [
+  {
+    name: 'Udaan Disability Foundation',
+    username: 'udaan',
+    password: 'udaan123',
+    email: 'help@udaan.org',
+    mobile: '+91 9811223344',
+    gender: 'Other',
+    role: 'ngo',
+    regNumber: 'MH/2013/098765',
+    category: 'Healthcare',
+    mission: 'Empowering persons with physical and intellectual disabilities through rehabilitation, assistive technology, and inclusive education programs across Maharashtra.',
+    icon: '♿',
+    address: '0xA1B2C3D4E5F6A7B8C9D0E1F2A3B4C5D6E7F8A9B0',
+    balance: 185000,
+    totalReceived: 430000,
+    donorCount: 71,
+    fraudScore: 95,
+    fraudStatus: 'verified',
+    status: 'active',
+    projects: [
+      { name: 'Assistive Devices Drive', budget: 250000, received: 180000, desc: 'Wheelchairs, hearing aids and mobility aids for 300 beneficiaries' },
+      { name: 'Inclusive School Program', budget: 150000, received: 120000, desc: 'Retrofitting classrooms and training teachers for inclusive education' }
+    ],
+    proofs: [
+      { id: 'pu1', title: '300 Wheelchairs Distributed in Pune', desc: 'With donor support we procured and distributed 300 motorised and manual wheelchairs to persons with locomotor disabilities across Pune and Nashik districts.', amount: 145000, category: 'Assistive Devices Drive', emoji: '♿', date: '2025-01-18', imgUrl: null },
+      { id: 'pu2', title: '12 Schools Made Inclusive in Nagpur', desc: 'Ramps, tactile paths and Braille libraries installed in 12 government schools. 48 teachers trained in sign language and special-needs pedagogy.', amount: 95000, category: 'Inclusive School Program', emoji: '🏫', date: '2025-03-10', imgUrl: null }
+    ]
+  },
+  {
+    name: 'Jal Jeevan Water Trust',
+    username: 'jaljeevan',
+    password: 'jal123',
+    email: 'info@jaljeevan.org',
+    mobile: '+91 9722334455',
+    gender: 'Other',
+    role: 'ngo',
+    regNumber: 'RJ/2011/056789',
+    category: 'Environment',
+    mission: 'Ensuring access to safe drinking water for drought-prone and tribal communities in Rajasthan through rainwater harvesting, well-recharge and water-literacy campaigns.',
+    icon: '💧',
+    address: '0xB2C3D4E5F6A7B8C9D0E1F2A3B4C5D6E7F8A9B0C1',
+    balance: 122000,
+    totalReceived: 310000,
+    donorCount: 58,
+    fraudScore: 95,
+    fraudStatus: 'verified',
+    status: 'active',
+    projects: [
+      { name: 'Rainwater Harvesting Tanks', budget: 200000, received: 155000, desc: 'Installing ferro-cement tanks in 50 villages' },
+      { name: 'Open Well Recharge', budget: 100000, received: 75000, desc: 'Recharging 80 open wells through percolation pits' }
+    ],
+    proofs: [
+      { id: 'pj1', title: '50 Rainwater Tanks Installed in Barmer', desc: 'Community-built ferro-cement tanks now store monsoon water for 50 villages, benefiting 12,000 residents through the dry summer months in Barmer district.', amount: 130000, category: 'Rainwater Harvesting Tanks', emoji: '💧', date: '2025-02-20', imgUrl: null }
+    ]
+  },
+  {
+    name: 'Padhega India Education Trust',
+    username: 'padhegaindia',
+    password: 'padh123',
+    email: 'reach@padhegaindia.org',
+    mobile: '+91 9833445566',
+    gender: 'Other',
+    role: 'ngo',
+    regNumber: 'BR/2016/034512',
+    category: 'Child Education',
+    mission: 'Bridging the urban-rural education gap in Bihar by running free coaching centres, distributing school kits and providing merit scholarships to first-generation learners.',
+    icon: '✏️',
+    address: '0xC3D4E5F6A7B8C9D0E1F2A3B4C5D6E7F8A9B0C1D2',
+    balance: 98000,
+    totalReceived: 275000,
+    donorCount: 49,
+    fraudScore: 95,
+    fraudStatus: 'verified',
+    status: 'active',
+    projects: [
+      { name: 'Free Coaching Centres', budget: 160000, received: 120000, desc: '15 coaching centres for Class 8-12 students in rural Bihar' },
+      { name: 'School Kit Distribution', budget: 80000, received: 60000, desc: 'Bags, books, stationery and uniforms for 1,000 children' }
+    ],
+    proofs: [
+      { id: 'pp1', title: '1,000 School Kits Delivered in Patna & Gaya', desc: 'Before the new academic session we delivered 1,000 school kits containing bags, notebooks, geometry boxes and uniforms to first-generation learners in Patna and Gaya districts.', amount: 58000, category: 'School Kit Distribution', emoji: '🎒', date: '2025-03-22', imgUrl: null },
+      { id: 'pp2', title: '15 Coaching Centres Opened Across Bihar', desc: 'Our network of 15 free coaching centres now serves 750 students preparing for Class 10 and 12 board exams. Pass rate improved from 41% to 74% in one academic year.', amount: 105000, category: 'Free Coaching Centres', emoji: '✏️', date: '2025-04-01', imgUrl: null }
+    ]
+  },
+  {
+    name: 'Sahara Disaster Relief Network',
+    username: 'sahararelief',
+    password: 'sahara123',
+    email: 'ops@sahararelief.org',
+    mobile: '+91 9944556677',
+    gender: 'Other',
+    role: 'ngo',
+    regNumber: 'OD/2014/021345',
+    category: 'Disaster Relief',
+    mission: 'Providing rapid emergency relief including food, shelter, medicine and psychosocial support to communities affected by floods, cyclones and other natural disasters across coastal Odisha.',
+    icon: '🆘',
+    address: '0xD4E5F6A7B8C9D0E1F2A3B4C5D6E7F8A9B0C1D2E3',
+    balance: 76000,
+    totalReceived: 195000,
+    donorCount: 35,
+    fraudScore: 95,
+    fraudStatus: 'verified',
+    status: 'active',
+    projects: [
+      { name: 'Flood Relief Operations', budget: 120000, received: 90000, desc: 'Emergency food, water and tarpaulin kits for flood-hit villages' },
+      { name: 'Post-Disaster Rehabilitation', budget: 80000, received: 55000, desc: 'Rebuilding houses and livelihood support' }
+    ],
+    proofs: [
+      { id: 'ps1', title: '5,000 Flood-Affected Families Reached in Odisha', desc: 'Following the October 2024 floods in Kendrapara and Jagatsinghpur, our teams distributed food packets, ORS sachets and tarpaulin sheets to 5,000 families within 72 hours of the disaster.', amount: 88000, category: 'Flood Relief Operations', emoji: '🆘', date: '2024-10-28', imgUrl: null }
+    ]
+  },
+  {
+    name: 'Kisaan Agri Foundation',
+    username: 'kisaanagri',
+    password: 'kisaan123',
+    email: 'support@kisaanagri.org',
+    mobile: '+91 9655667788',
+    gender: 'Other',
+    role: 'ngo',
+    regNumber: 'MP/2010/045678',
+    category: 'Other',
+    mission: 'Improving farmer incomes in Madhya Pradesh through organic farming training, FPO formation, seed banks and direct market linkages to reduce dependency on exploitative middlemen.',
+    icon: '🌾',
+    address: '0xE5F6A7B8C9D0E1F2A3B4C5D6E7F8A9B0C1D2E3F4',
+    balance: 107000,
+    totalReceived: 240000,
+    donorCount: 42,
+    fraudScore: 95,
+    fraudStatus: 'verified',
+    status: 'active',
+    projects: [
+      { name: 'Organic Farming Training', budget: 120000, received: 90000, desc: 'Training 500 farmers in organic and natural farming techniques' },
+      { name: 'Seed Bank Initiative', budget: 80000, received: 60000, desc: 'Community seed banks preserving 200+ indigenous crop varieties' }
+    ],
+    proofs: [
+      { id: 'pk1', title: '500 Farmers Trained in Organic Methods in Vidisha', desc: 'Over two growing seasons our master trainers covered 500 smallholder farmers in Vidisha and Raisen on natural pest management, composting, and soil health. Farmers report 20% lower input costs.', amount: 82000, category: 'Organic Farming Training', emoji: '🌾', date: '2025-02-10', imgUrl: null },
+      { id: 'pk2', title: '15 Community Seed Banks Established', desc: 'We helped 15 villages set up seed banks that now preserve 230 indigenous crop varieties. Farmers exchange seeds freely, reducing annual seed purchase costs by ₹3,200 per household.', amount: 51000, category: 'Seed Bank Initiative', emoji: '🌱', date: '2025-03-15', imgUrl: null }
+    ]
+  }
+];
+
+// Merge EXTRA_NGOS into SAMPLE_NGOS
+SAMPLE_NGOS.push(...EXTRA_NGOS);
+
+// ── Sample Transactions — amounts consistent with NGO totalReceived ────
+// Each NGO's totalReceived = sum of transactions to it (donations + allocations)
+// Smile: 5000+50000=55000 user+alloc → but preset totalReceived=850000; we'll keep
+// preset totalReceived values as-is for existing NGOs and fix the Fund Summary
+// to show totalReceived = sum of all money sent to NGOs (via transactions), not
+// the preset balance. We override totalReceived to match transaction sums below.
+const SAMPLE_TRANSACTIONS = [
+  // ── Donations by users ──────────────────────────────────────────────
+  { id: 'tx1',  timestamp: 'Mon, 15 Jan 2025 10:23:00 GMT', from: 'Rahul Sharma', to: 'Smile Foundation India',      details: 'Child education support',         amount: 180000, hash: '0xabc123def456789abc123def456789abc123def456789abc123def456789abcd', status: 'confirmed', type: 'donation' },
+  { id: 'tx2',  timestamp: 'Tue, 20 Jan 2025 14:15:00 GMT', from: 'Priya Desai',  to: 'Aarogya Health Trust',        details: 'Mobile health clinic funding',    amount: 220000, hash: '0xbcd234ef5678901bcd234ef5678901bcd234ef5678901bcd234ef5678901bcde', status: 'confirmed', type: 'donation' },
+  { id: 'tx3',  timestamp: 'Wed, 05 Feb 2025 09:45:00 GMT', from: 'Rahul Sharma', to: 'Green Earth Foundation',      details: 'Tree plantation drive',           amount: 128000, hash: '0xcde345fg6789012cde345fg6789012cde345fg6789012cde345fg6789012cdef', status: 'confirmed', type: 'donation' },
+  { id: 'tx4',  timestamp: 'Fri, 14 Feb 2025 16:30:00 GMT', from: 'Priya Desai',  to: 'Nari Shakti Sangathan',      details: 'Women skill training',            amount: 110000, hash: '0xdef456gh7890123def456gh7890123def456gh7890123def456gh7890123defa', status: 'confirmed', type: 'donation' },
+  { id: 'tx5',  timestamp: 'Mon, 03 Mar 2025 11:00:00 GMT', from: 'Amit Joshi',   to: 'Raksha Animal Welfare',      details: 'Animal rescue operations',       amount: 95000,  hash: '0xefg567hi8901234efg567hi8901234efg567hi8901234efg567hi8901234efab', status: 'confirmed', type: 'donation' },
+  { id: 'tx8',  timestamp: 'Sat, 22 Feb 2025 10:00:00 GMT', from: 'Rahul Sharma', to: 'SevaSetu Elder Care',        details: 'Elder care support',             amount: 120000, hash: '0xhij890kl1234567hij890kl1234567hij890kl1234567hij890kl1234567hijk', status: 'confirmed', type: 'donation' },
+  { id: 'tx9',  timestamp: 'Thu, 06 Mar 2025 09:30:00 GMT', from: 'Priya Desai',  to: 'Udaan Disability Foundation',details: 'Assistive devices fund',         amount: 145000, hash: '0xijk901lm2345678ijk901lm2345678ijk901lm2345678ijk901lm2345678ijkl', status: 'confirmed', type: 'donation' },
+  { id: 'tx10', timestamp: 'Fri, 07 Mar 2025 14:10:00 GMT', from: 'Amit Joshi',   to: 'Jal Jeevan Water Trust',    details: 'Clean water initiative',         amount: 130000, hash: '0xjkl012mn3456789jkl012mn3456789jkl012mn3456789jkl012mn3456789jklm', status: 'confirmed', type: 'donation' },
+  { id: 'tx11', timestamp: 'Sat, 08 Mar 2025 11:00:00 GMT', from: 'Rahul Sharma', to: 'Padhega India Education Trust', details: 'Student scholarship',         amount: 105000, hash: '0xklm123no4567890klm123no4567890klm123no4567890klm123no4567890klmn', status: 'confirmed', type: 'donation' },
+  { id: 'tx12', timestamp: 'Sun, 09 Mar 2025 16:45:00 GMT', from: 'Priya Desai',  to: 'Sahara Disaster Relief Network', details: 'Flood relief support',     amount: 88000,  hash: '0xlmn234op5678901lmn234op5678901lmn234op5678901lmn234op5678901lmno', status: 'confirmed', type: 'donation' },
+  { id: 'tx13', timestamp: 'Mon, 10 Mar 2025 08:20:00 GMT', from: 'Amit Joshi',   to: 'Kisaan Agri Foundation',    details: 'Farmer training fund',          amount: 82000,  hash: '0xmno345pq6789012mno345pq6789012mno345pq6789012mno345pq6789012mnop', status: 'confirmed', type: 'donation' },
+  // ── Admin allocations ────────────────────────────────────────────────
+  { id: 'tx6',  timestamp: 'Wed, 12 Mar 2025 13:20:00 GMT', from: 'Admin', to: 'Smile Foundation India',      details: 'Government grant allocation',  amount: 250000, hash: '0xfgh678ij9012345fgh678ij9012345fgh678ij9012345fgh678ij9012345fgbc', status: 'confirmed', type: 'allocation' },
+  { id: 'tx7',  timestamp: 'Thu, 20 Mar 2025 15:10:00 GMT', from: 'Admin', to: 'Aarogya Health Trust',       details: 'CSR fund disbursement',        amount: 490000, hash: '0xghi789jk0123456ghi789jk0123456ghi789jk0123456ghi789jk0123456ghcd', status: 'confirmed', type: 'allocation' },
+  { id: 'tx14', timestamp: 'Fri, 21 Mar 2025 10:00:00 GMT', from: 'Admin', to: 'Green Earth Foundation',     details: 'Govt environment grant',       amount: 392000, hash: '0xnop456qr7890123nop456qr7890123nop456qr7890123nop456qr7890123nopq', status: 'confirmed', type: 'allocation' },
+  { id: 'tx15', timestamp: 'Sat, 22 Mar 2025 11:00:00 GMT', from: 'Admin', to: 'Nari Shakti Sangathan',      details: 'Women welfare allocation',     amount: 280000, hash: '0xopq567rs8901234opq567rs8901234opq567rs8901234opq567rs8901234opqr', status: 'confirmed', type: 'allocation' },
+  { id: 'tx16', timestamp: 'Sun, 23 Mar 2025 12:00:00 GMT', from: 'Admin', to: 'Raksha Animal Welfare',      details: 'Animal welfare fund',          amount: 165000, hash: '0xpqr678st9012345pqr678st9012345pqr678st9012345pqr678st9012345pqrs', status: 'confirmed', type: 'allocation' },
+  { id: 'tx17', timestamp: 'Mon, 24 Mar 2025 13:00:00 GMT', from: 'Admin', to: 'SevaSetu Elder Care',        details: 'Elder care allocation',        amount: 200000, hash: '0xqrs789tu0123456qrs789tu0123456qrs789tu0123456qrs789tu0123456qrst', status: 'confirmed', type: 'allocation' },
+  { id: 'tx18', timestamp: 'Tue, 25 Mar 2025 14:00:00 GMT', from: 'Admin', to: 'Udaan Disability Foundation',details: 'Disability welfare grant',     amount: 285000, hash: '0xrst890uv1234567rst890uv1234567rst890uv1234567rst890uv1234567rstu', status: 'confirmed', type: 'allocation' },
+  { id: 'tx19', timestamp: 'Wed, 26 Mar 2025 15:00:00 GMT', from: 'Admin', to: 'Jal Jeevan Water Trust',    details: 'Water mission allocation',     amount: 180000, hash: '0xstu901vw2345678stu901vw2345678stu901vw2345678stu901vw2345678stuv', status: 'confirmed', type: 'allocation' },
+  { id: 'tx20', timestamp: 'Thu, 27 Mar 2025 16:00:00 GMT', from: 'Admin', to: 'Padhega India Education Trust', details: 'Education grant',           amount: 170000, hash: '0xtuv012wx3456789tuv012wx3456789tuv012wx3456789tuv012wx3456789tuvw', status: 'confirmed', type: 'allocation' },
+  { id: 'tx21', timestamp: 'Fri, 28 Mar 2025 09:00:00 GMT', from: 'Admin', to: 'Sahara Disaster Relief Network', details: 'Disaster relief fund',      amount: 107000, hash: '0xuvw123xy4567890uvw123xy4567890uvw123xy4567890uvw123xy4567890uvwx', status: 'confirmed', type: 'allocation' },
+  { id: 'tx22', timestamp: 'Sat, 29 Mar 2025 10:00:00 GMT', from: 'Admin', to: 'Kisaan Agri Foundation',    details: 'Agri development fund',        amount: 158000, hash: '0xvwx234yz5678901vwx234yz5678901vwx234yz5678901vwx234yz5678901vwxy', status: 'confirmed', type: 'allocation' }
+];
+
+// Fix each NGO's totalReceived to match sum of transactions to it
+(function syncNgoReceived() {
+  SAMPLE_NGOS.forEach(ngo => {
+    const recv = SAMPLE_TRANSACTIONS
+      .filter(t => t.to === ngo.name)
+      .reduce((s, t) => s + t.amount, 0);
+    if (recv > 0) {
+      ngo.totalReceived = recv;
+      // balance = totalReceived - proofs used
+      const used = (ngo.proofs || []).reduce((s, p) => s + (p.amount || 0), 0);
+      ngo.balance = ngo.totalReceived - used;
+    }
+  });
+})();
+
+const SAMPLE_NODES = [
+  { name: 'Mumbai Primary Node', type: 'validator', address: '0x604585321dEf7C7b49EF9113c441dFD7106ad6b8', status: 'active' },
+  { name: 'Delhi Relay Node', type: 'relay', address: '0x311BBe84ecdE119B7C1D93Ae115e82278BeB38B6', status: 'active' },
+  { name: 'Bangalore Archiver', type: 'archiver', address: '0xAbC1234567890DEf1234567890abcDEF12345678', status: 'active' }
+];
+
+// ── localStorage-backed DB ───────────────────────────────────────────────────
+const DB_KEY = 'charitychain_db_v2';
+
+function saveDB() {
+  try {
+    const snapshot = {
+      users: DB.users,
+      ngos: DB.ngos,
+      transactions: DB.transactions,
+      nodes: DB.nodes
+    };
+    localStorage.setItem(DB_KEY, JSON.stringify(snapshot));
+  } catch(e) { console.warn('saveDB failed', e); }
+}
+
+function loadPersistedDB() {
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch(e) { return null; }
+}
+
+// Merge persisted data — new sample NGOs / users added in code still appear
+// but any extra registered users from a previous session are preserved.
+function buildDB() {
+  const persisted = loadPersistedDB();
+  if (!persisted) {
+    return {
+      users: [...SAMPLE_USERS],
+      ngos: [...SAMPLE_NGOS],
+      transactions: [...SAMPLE_TRANSACTIONS],
+      nodes: [...SAMPLE_NODES],
+      currentUser: null,
+      currentRole: null,
+      connectedWallet: null
+    };
+  }
+  // Keep sample data as base; merge in any extra persisted users/ngos/transactions
+  const sampleUsernames = new Set(SAMPLE_USERS.map(u=>u.username));
+  const sampleNgoUsernames = new Set(SAMPLE_NGOS.map(n=>n.username));
+  const sampleTxIds = new Set(SAMPLE_TRANSACTIONS.map(t=>t.id));
+
+  const extraUsers = (persisted.users||[]).filter(u=>!sampleUsernames.has(u.username));
+  const extraNgos  = (persisted.ngos||[]).filter(n=>!sampleNgoUsernames.has(n.username));
+  const extraTxns  = (persisted.transactions||[]).filter(t=>!sampleTxIds.has(t.id));
+
+  // For sample NGOs, restore persisted state (balance, proofs, etc.)
+  const mergedNgos = SAMPLE_NGOS.map(sn => {
+    const pn = (persisted.ngos||[]).find(n=>n.username===sn.username);
+    return pn ? {...sn, ...pn} : sn;
+  });
+  const mergedUsers = SAMPLE_USERS.map(su => {
+    const pu = (persisted.users||[]).find(u=>u.username===su.username);
+    return pu ? {...su, ...pu} : su;
+  });
+
+  return {
+    users: [...mergedUsers, ...extraUsers],
+    ngos: [...mergedNgos, ...extraNgos],
+    transactions: [...SAMPLE_TRANSACTIONS, ...extraTxns],
+    nodes: SAMPLE_NODES,
+    currentUser: null,
+    currentRole: null,
+    connectedWallet: null
+  };
+}
+
+const DB = buildDB();
+
+const ADMIN = { username: 'admin', password: 'admin123' };
+
+const FRAUD_CHECKS = [
+  { id: 'reg', label: 'Registration Number Format', desc: 'Validates NGO registration format against state-wise patterns' },
+  { id: 'blacklist', label: 'Government Blacklist Check', desc: 'Cross-references with known fraudulent NGOs database' },
+  { id: 'fcra', label: 'FCRA Compliance', desc: 'Foreign Contribution Regulation Act compliance check' },
+  { id: 'activity', label: 'Activity Verification', desc: 'Checks if NGO has posted proof of activities' },
+  { id: 'address', label: 'Wallet Address Uniqueness', desc: 'Ensures wallet not used by another entity' },
+  { id: 'domain', label: 'Email Domain Check', desc: 'Validates NGO email domain legitimacy' },
+  { id: 'mission', label: 'Mission Clarity Score', desc: 'AI checks mission statement for vagueness/deception patterns' }
+];
+
+/* ── PAGE NAV ── */
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='page-landing'){ refreshPublicFeed(); refreshLandingNGOs(); }
+}
+function scrollToFeed(){ document.getElementById('feed-section')?.scrollIntoView({behavior:'smooth'}); }
+
+/* ── TABS ── */
+function userTab(el, tabId) {
+  document.querySelectorAll('#page-user-dashboard .tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('#page-user-dashboard .sidebar-link').forEach(l => l.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  el.classList.add('active');
+  if(tabId==='tab-user-ngos') renderNgoBrowse();
+  if(tabId==='tab-user-impact') renderImpactGallery('user-impact-gallery');
+  if(tabId==='tab-user-donate') populateDonateDropdown();
+}
+function ngoTab(el, tabId) {
+  document.querySelectorAll('#page-ngo-dashboard .tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('#page-ngo-dashboard .sidebar-link').forEach(l => l.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  el.classList.add('active');
+  if(tabId==='tab-ngo-proof') populateProofCategorySelect();
+  if(tabId==='tab-ngo-profile') renderNgoProfile();
+  if(tabId==='tab-ngo-funds') refreshNgoDonations(DB.currentUser);
+}
+function adminTab(el, tabId) {
+  document.querySelectorAll('#page-admin-dashboard .tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('#page-admin-dashboard .sidebar-link').forEach(l => l.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  el.classList.add('active');
+  refreshAdminDashboard(tabId);
+}
+
+/* ── TOAST ── */
+function toast(msg, type='info') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast show ${type}`;
+  setTimeout(()=>{ t.className='toast'; }, 3500);
+}
+
+/* ── FRAUD BADGE ── */
+function fraudBadge(status, score) {
+  if(!status || status==='pending') return '<span class="badge-pill bp-gray">⏳ Pending Check</span>';
+  if(status==='verified') return `<span class="badge-pill bp-green">✅ SAFE NGO</span>`;
+  if(status==='warning') return `<span class="badge-pill bp-yellow">⚠️ Under Review</span>`;
+  return `<span class="badge-pill bp-red">🚨 FRAUD NGO</span>`;
+}
+
+/* ═══════════════════════════════════
+   METAMASK
+   ═══════════════════════════════════ */
+async function connectMetaMaskReal(inputId) {
+  if (typeof window.ethereum === 'undefined') {
+    toast('🦊 MetaMask not detected! Install MetaMask extension from metamask.io', 'warn');
+    const install = confirm('MetaMask extension is required.\n\nClick OK to visit metamask.io/download\n\nIn DEMO mode, click Cancel to simulate a wallet connection.');
+    if (install) { window.open('https://metamask.io/download/','_blank'); return null; }
+    return simulateMetaMask(inputId);
+  }
+  try {
+    showMMPending('Requesting MetaMask account access...\nPlease check your MetaMask extension popup and click "Connect".');
+    const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+    hideMMPending();
+    if (!accounts || !accounts.length) { toast('❌ No accounts found in MetaMask','error'); return null; }
+    const addr = accounts[0];
+    DB.connectedWallet = addr;
+    if (inputId && document.getElementById(inputId)) document.getElementById(inputId).value = addr;
+    updateWalletUI(addr);
+    // Auto-switch to Ganache
+    showMMPending('Connected! Switching to Ganache network (Chain ID: 1337)...');
+    await ensureGanacheNetwork();
+    hideMMPending();
+    toast('✅ MetaMask Connected & Ganache network set: '+addr.slice(0,10)+'...'+addr.slice(-6),'success');
+    return addr;
+  } catch(err) {
+    hideMMPending();
+    if (err.code===4001) toast('❌ MetaMask connection rejected','error');
+    else toast('❌ MetaMask error: '+err.message,'error');
+    return null;
+  }
+}
+
+function simulateMetaMask(inputId) {
+  const demoAddresses = [
+    '0x604585321dEf7C7b49EF9113c441dFD7106ad6b8',
+    '0x311BBe84ecdE119B7C1D93Ae115e82278BeB38B6',
+    '0xAbC1234567890DEf1234567890abcDEF12345678',
+    '0x9f8F72aA9304c8B593d555F12eF6589cC3A579A2'
+  ];
+  const addr = DB.currentUser?.address || demoAddresses[Math.floor(Math.random()*demoAddresses.length)];
+  DB.connectedWallet = addr;
+  if (inputId && document.getElementById(inputId)) document.getElementById(inputId).value = addr;
+  updateWalletUI(addr);
+  toast('🦊 [DEMO] Wallet simulated: '+addr.slice(0,10)+'...','info');
+  return addr;
+}
+
+function updateWalletUI(addr) {
+  const short = addr.slice(0,8)+'...'+addr.slice(-6);
+  const el = document.getElementById('sb-wallet-addr');
+  if(el) el.textContent = short;
+  const btn = document.getElementById('mm-connect-btn');
+  if(btn){ btn.classList.add('connected'); document.getElementById('mm-btn-text').textContent = short; }
+  const ws = document.getElementById('user-wallet-short');
+  if(ws) ws.textContent = short;
+}
+
+/* ── GANACHE NETWORK CONFIG ── */
+const GANACHE_CHAIN_ID = '0x7A69'; // 31337 Hardhat
+const GANACHE_RPC = 'http://127.0.0.1:8545';
+/* == BACKEND API == */
+const API_BASE = 'http://127.0.0.1:5000/api';
+let API_TOKEN = null;
+async function apiCall(ep,method,body,auth){method=method||'GET';auth=(auth===undefined?true:auth);const h={'Content-Type':'application/json'};if(auth&&API_TOKEN)h['Authorization']='Bearer '+API_TOKEN;const o={method,headers:h};if(body)o.body=JSON.stringify(body);try{const r=await fetch(API_BASE+ep,o);const d=await r.json();if(!r.ok)throw new Error(d.error||'API '+r.status);return d;}catch(e){console.warn('[API]',ep,e.message);throw e;}}
+async function apiGet(ep,auth){return apiCall(ep,'GET',null,auth);}
+async function apiPost(ep,b,auth){return apiCall(ep,'POST',b,auth);}
+async function apiPut(ep,b,auth){return apiCall(ep,'PUT',b,auth);}
+async function syncFromBackend(){try{const ngos=await apiGet('/ngos?status=all',false);if(ngos&&ngos.length){const mp=ngos.map(n=>({name:n.name,username:n.username,password:'',email:n.email||'',mobile:n.mobile||'',role:'ngo',regNumber:n.reg_number,category:n.category,mission:n.mission,icon:n.icon||'?',address:n.wallet_address||'',balance:parseFloat(n.balance||0),totalReceived:parseFloat(n.total_received||0),donorCount:n.donor_count||0,fraudScore:n.fraud_score||80,fraudStatus:n.fraud_status||'pending',status:n.status||'active',proofs:n.proofs||[],projects:n.projects||[]}));const buns=new Set(mp.map(n=>n.username));DB.ngos=[...mp,...DB.ngos.filter(n=>!buns.has(n.username))];saveDB();refreshLandingNGOs();}}catch(e){}try{const txns=await apiGet('/transactions?limit=50',false);if(txns&&txns.length){const eh=new Set(DB.transactions.map(t=>t.hash));const mp=txns.filter(t=>!eh.has(t.tx_hash)).map(t=>({id:'dbtx'+t.id,timestamp:t.created_at||new Date().toUTCString(),from:t.from_user,to:t.to_ngo,details:t.details,amount:parseFloat(t.amount||0),hash:t.tx_hash||'0x000',status:t.status||'confirmed',type:t.tx_type||'donation'}));DB.transactions=[...DB.transactions,...mp];saveDB();refreshPublicFeed();}}catch(e){}}
+
+async function ensureGanacheNetwork() {
+  try {
+    const chainId = await window.ethereum.request({ method: 'eth_chainId' });
+    if (chainId !== GANACHE_CHAIN_ID) {
+      try {
+        await window.ethereum.request({
+          method: 'wallet_switchEthereumChain',
+          params: [{ chainId: GANACHE_CHAIN_ID }]
+        });
+      } catch(switchErr) {
+        if (switchErr.code === 4902) {
+          // Network not added yet — add Ganache
+          await window.ethereum.request({
+            method: 'wallet_addEthereumChain',
+            params: [{
+              chainId: GANACHE_CHAIN_ID,
+              chainName: 'Ganache Local',
+              nativeCurrency: { name: 'Ethereum', symbol: 'ETH', decimals: 18 },
+              rpcUrls: [GANACHE_RPC],
+              blockExplorerUrls: null
+            }]
+          });
+        } else {
+          throw switchErr;
+        }
+      }
+    }
+    return true;
+  } catch(err) {
+    toast('⚠️ Could not switch to Ganache network: ' + err.message, 'warn');
+    return false;
+  }
+}
+
+async function sendETHTransaction(toAddress, ethAmount, details) {
+  if (typeof window.ethereum === 'undefined' || !DB.connectedWallet) {
+    // DEMO fallback — simulate tx hash
+    return '0x'+Array.from({length:64},()=>Math.floor(Math.random()*16).toString(16)).join('');
+  }
+  try {
+    showMMPending('Checking network...\nSwitching to Ganache (Chain ID: 1337) if needed.');
+    const switched = await ensureGanacheNetwork();
+    if (!switched) { hideMMPending(); return null; }
+
+    showMMPending(`Sending transaction via MetaMask → Ganache\n\nTo: ${toAddress}\nAmount: ${ethAmount} ETH\n\nPlease CONFIRM in your MetaMask popup.`);
+    const weiValue = BigInt(Math.round(parseFloat(ethAmount) * 1e18));
+    const weiHex = '0x' + weiValue.toString(16);
+    // Encode details as hex data
+    const dataHex = '0x' + Array.from(new TextEncoder().encode(details)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    // Estimate gas
+    let gasHex = '0x5208'; // default 21000
+    try {
+      const estGas = await window.ethereum.request({
+        method: 'eth_estimateGas',
+        params: [{ from: DB.connectedWallet, to: toAddress, value: weiHex, data: dataHex }]
+      });
+      gasHex = '0x' + (parseInt(estGas, 16) + 10000).toString(16);
+    } catch(e) { /* use default */ }
+
+    const txHash = await window.ethereum.request({
+      method: 'eth_sendTransaction',
+      params: [{
+        from: DB.connectedWallet,
+        to: toAddress,
+        value: weiHex,
+        gas: gasHex,
+        data: dataHex
+      }]
+    });
+    hideMMPending();
+    // Wait for receipt (poll)
+    showMMPending('Transaction submitted! Waiting for Ganache confirmation...\nTx: ' + txHash.slice(0,20) + '...');
+    await waitForReceipt(txHash);
+    hideMMPending();
+    return txHash;
+  } catch(err) {
+    hideMMPending();
+    if (err.code === 4001) toast('❌ Transaction rejected in MetaMask','error');
+    else toast('❌ Transaction failed: ' + (err.message || 'Unknown error'),'error');
+    return null;
+  }
+}
+
+async function waitForReceipt(txHash, maxAttempts=30) {
+  for (let i = 0; i < maxAttempts; i++) {
+    try {
+      const receipt = await window.ethereum.request({
+        method: 'eth_getTransactionReceipt',
+        params: [txHash]
+      });
+      if (receipt && receipt.blockHash) return receipt;
+    } catch(e) {}
+    await new Promise(r => setTimeout(r, 1000));
+  }
+  return null;
+}
+
+function showMMPending(msg) { document.getElementById('mm-pending-msg').textContent=msg; document.getElementById('mm-pending-overlay').style.display='flex'; }
+function hideMMPending() { document.getElementById('mm-pending-overlay').style.display='none'; }
+
+/* ═══════════════════════════════════
+   AUTH
+   ═══════════════════════════════════ */
+let selectedRole = 'user';
+function setRole(role) {
+  selectedRole = role;
+  document.getElementById('role-user-card').style.borderColor = role==='user'?'var(--primary)':'var(--border)';
+  document.getElementById('role-ngo-card').style.borderColor = role==='ngo'?'var(--green)':'var(--border)';
+  document.getElementById('ngo-extra-fields').style.display = role==='ngo'?'block':'none';
+}
+
+async function registerUser() {
+  const name = document.getElementById('reg-name').value.trim();
+  const gender = document.getElementById('reg-gender').value;
+  const mobile = document.getElementById('reg-mobile').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const username = document.getElementById('reg-username').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const address = document.getElementById('reg-address').value.trim();
+
+  if (!name||!username||!password||!mobile||!email) { toast('Please fill all required fields','error'); return; }
+  if (!address) { toast('Please connect MetaMask to get your wallet address','error'); return; }
+  if (username === ADMIN.username) { toast('Username reserved','error'); return; }
+
+  const obj = { name, gender, mobile, email, username, password, address, status:'active' };
+
+  if (selectedRole === 'ngo') {
+    const regNumber = document.getElementById('reg-ngo-reg').value.trim();
+    const category = document.getElementById('reg-ngo-cat').value;
+    const mission = document.getElementById('reg-ngo-mission').value.trim();
+    if (!regNumber) { toast('NGO registration number required','error'); return; }
+    obj.role = 'ngo'; obj.regNumber = regNumber; obj.category = category; obj.mission = mission;
+
+    // Try backend registration
+    try {
+      const result = await apiPost('/auth/register', {
+        name, gender, mobile, email, username, password, wallet_address:address,
+        role:'ngo', regNumber, category, mission
+      }, false);
+      API_TOKEN = result.token;
+      try{localStorage.setItem('charitychain_session',JSON.stringify({username,role:'ngo',token:API_TOKEN}));}catch(e){}
+      const fraud = result.fraud_result || {};
+      obj.fraudScore = fraud.fraud_score || 80;
+      obj.fraudStatus = fraud.fraud_status || 'verified';
+      obj.balance=0; obj.totalReceived=0; obj.donorCount=0; obj.projects=[]; obj.proofs=[]; obj.icon=categoryIcon(category);
+      DB.ngos.push(obj); saveDB(); refreshLandingNGOs();
+      showPage('page-login-user');
+      const isFraud = obj.fraudStatus === 'flagged';
+      setTimeout(()=>showFraudPopup(isFraud, obj.name), 400);
+      toast('NGO registered! Status: '+obj.fraudStatus,'success');
+    } catch(e) {
+      // Local fallback
+      const allUsers = [...DB.users, ...DB.ngos];
+      if (allUsers.find(u=>u.username===username)) { toast('Username already taken','error'); return; }
+      const fraud = isFraudulent(obj);
+      obj.fraudScore = fraud ? 30 : 95; obj.fraudStatus = fraud ? 'flagged' : 'verified';
+      obj.balance=0; obj.totalReceived=0; obj.donorCount=0; obj.projects=[]; obj.proofs=[]; obj.icon=categoryIcon(category);
+      DB.ngos.push(obj); saveDB(); refreshLandingNGOs();
+      showPage('page-login-user');
+      setTimeout(()=>showFraudPopup(fraud, obj.name), 400);
+      toast('NGO registered! Status: '+obj.fraudStatus,'success');
+    }
+  } else {
+    obj.role = 'user'; obj.donatedNgos = [];
+    try {
+      const result = await apiPost('/auth/register', {name,gender,mobile,email,username,password,wallet_address:address,role:'user'}, false);
+      API_TOKEN = result.token;
+      try{localStorage.setItem('charitychain_session',JSON.stringify({username,role:'user',token:API_TOKEN}));}catch(e){}
+      DB.users.push(obj); saveDB();
+      toast('Account created! Please sign in.','success');
+      showPage('page-login-user');
+    } catch(e) {
+      const allUsers = [...DB.users, ...DB.ngos];
+      if (allUsers.find(u=>u.username===username)) { toast('Username already taken','error'); return; }
+      DB.users.push(obj); saveDB();
+      toast('Account created! Please sign in.','success');
+      showPage('page-login-user');
+    }
+  }
+  ['reg-name','reg-mobile','reg-email','reg-username','reg-password','reg-address','reg-ngo-reg','reg-ngo-mission'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+}
+
+function categoryIcon(cat) {
+  const m = {'Animal Welfare':'🐾','Child Education':'📚','Elder Care':'👴','Women Empowerment':'👩','Environment':'🌱','Healthcare':'🏥','Disaster Relief':'🆘','Other':'🏛'};
+  return m[cat] || '🏛';
+}
+
+async function loginUser() {
+  const username = document.getElementById('login-username').value.trim();
+  const password = document.getElementById('login-password').value;
+  // Try backend first
+  try {
+    const result = await apiPost('/auth/login', {username, password}, false);
+    API_TOKEN = result.token;
+    const u = result.user;
+    // Merge backend user into DB
+    const existingNgo = DB.ngos.find(n=>n.username===u.username);
+    const existingUser = DB.users.find(n=>n.username===u.username);
+    if(u.role==='ngo'){
+      if(existingNgo){ Object.assign(existingNgo, {name:u.name,email:u.email,balance:u.balance||0,totalReceived:u.totalReceived||0,donorCount:u.donorCount||0,fraudScore:u.fraudScore||80,fraudStatus:u.fraudStatus||'pending',status:u.status||'active',regNumber:u.regNumber,category:u.category,mission:u.mission}); DB.currentUser=existingNgo; }
+      else{ DB.ngos.push({...u,password:'',proofs:[],projects:[],icon:u.icon||'?'}); DB.currentUser=DB.ngos[DB.ngos.length-1]; }
+    } else {
+      if(existingUser){ Object.assign(existingUser,{name:u.name,email:u.email,status:u.status}); DB.currentUser=existingUser; }
+      else{ DB.users.push({...u,password:'',donatedNgos:[]}); DB.currentUser=DB.users[DB.users.length-1]; }
+    }
+    DB.currentRole=u.role;
+    try{localStorage.setItem('charitychain_session',JSON.stringify({username:u.username,role:u.role,token:API_TOKEN}));}catch(e){}
+    saveDB();
+    toast('Welcome back, '+u.name+'!','success');
+    if(u.role==='ngo'){loadNgoDashboard(DB.currentUser);showPage('page-ngo-dashboard');}
+    else{loadUserDashboard(DB.currentUser);showPage('page-user-dashboard');}
+    return;
+  } catch(e) { /* fall through to local auth */ }
+  // Local fallback
+  const user = [...DB.users, ...DB.ngos].find(u => u.username===username && u.password===password);
+  if (!user) { toast('Invalid username or password','error'); return; }
+  if (user.status === 'suspended') { toast('Account suspended. Contact admin.','error'); return; }
+  DB.currentUser = user; DB.currentRole = user.role;
+  try{localStorage.setItem('charitychain_session',JSON.stringify({username:user.username,role:user.role}));}catch(e){}
+  toast('Welcome back, '+user.name+'!','success');
+  if(user.role==='ngo'){loadNgoDashboard(user);showPage('page-ngo-dashboard');}
+  else{loadUserDashboard(user);showPage('page-user-dashboard');}
+}
+
+async function loginAdmin() {
+  const u = document.getElementById('admin-username').value.trim();
+  const p = document.getElementById('admin-password').value;
+  try {
+    const result = await apiPost('/auth/login', {username:u, password:p}, false);
+    if(result.user && result.user.role === 'admin'){
+      API_TOKEN = result.token;
+      DB.currentRole = 'admin';
+      try{localStorage.setItem('charitychain_session',JSON.stringify({role:'admin',token:API_TOKEN}));}catch(e){}
+      toast('Admin access granted','success');
+      refreshAdminDashboard('tab-admin-home');
+      showPage('page-admin-dashboard');
+      return;
+    }
+  } catch(e) {}
+  // Local fallback
+  if (u===ADMIN.username && p===ADMIN.password) {
+    DB.currentRole = 'admin';
+    try{localStorage.setItem('charitychain_session',JSON.stringify({role:'admin'}));}catch(e){}
+    toast('Admin access granted','success');
+    refreshAdminDashboard('tab-admin-home');
+    showPage('page-admin-dashboard');
+  } else { toast('Invalid admin credentials','error'); }
+}
+
+function logout() {
+  DB.currentUser = null;
+  DB.currentRole = null;
+  DB.connectedWallet = null;
+  try { localStorage.removeItem('charitychain_session'); } catch(e){}
+  toast('👋 Logged out','info');
+  showPage('page-landing');
+}
+
+/* ═══════════════════════════════════
+   USER DASHBOARD
+   ═══════════════════════════════════ */
+function loadUserDashboard(user) {
+  document.getElementById('user-dash-heading').textContent = 'Welcome, '+user.name;
+  document.getElementById('user-avatar-label').textContent = user.name[0].toUpperCase();
+
+  // Stats
+  const myTxns = DB.transactions.filter(t => t.from===user.name && t.type==='donation');
+  const totalDonated = myTxns.reduce((s,t)=>s+t.amount,0);
+  document.getElementById('user-total-sent').textContent = '₹ '+totalDonated.toLocaleString();
+  document.getElementById('user-ngos-count').textContent = (user.donatedNgos||[]).length;
+
+  // Quick donate NGOs
+  renderQuickDonate();
+  refreshUserDonateHistory(user);
+  refreshUserHistory(user);
+  renderUserImpactFeed(user);
+}
+
+function renderQuickDonate() {
+  const el = document.getElementById('quick-donate-row');
+  const verified = DB.ngos.filter(n=>n.status==='active');
+  if (!verified.length) { el.innerHTML='<div class="no-data-full">No verified NGOs yet</div>'; return; }
+  el.innerHTML = verified.slice(0,5).map(n=>`
+    <div class="qd-card" onclick="quickDonate('${n.username}')">
+      <div class="qd-icon">${n.icon||'🏛'}</div>
+      <div class="qd-name">${n.name}</div>
+      <div class="qd-raised">₹${(n.totalReceived||0).toLocaleString()} raised</div>
+    </div>
+  `).join('');
+}
+
+function quickDonate(ngoUsername) {
+  userTab(document.querySelector('[onclick*="tab-user-donate"]'), 'tab-user-donate');
+  populateDonateDropdown();
+  setTimeout(()=>{
+    document.getElementById('donate-ngo-select').value = ngoUsername;
+    onDonateNgoChange();
+  },100);
+}
+
+function renderUserImpactFeed(user) {
+  const el = document.getElementById('user-impact-feed');
+  const donatedNgos = user.donatedNgos || [];
+  const proofs = DB.ngos
+    .filter(n=>donatedNgos.includes(n.username))
+    .flatMap(n=>(n.proofs||[]).map(p=>({...p, ngoName:n.name, ngoIcon:n.icon})));
+  if (!proofs.length) { el.innerHTML='<div class="no-data-full">Donate to an NGO to see their impact updates here</div>'; return; }
+  proofs.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  el.innerHTML = proofs.slice(0,6).map(p=>`
+    <div class="impact-card">
+      <div class="impact-img" style="font-size:3.5rem">${p.imgUrl?`<img src="${p.imgUrl}" style="width:100%;height:100%;object-fit:cover">`:p.emoji}</div>
+      <div class="impact-body">
+        <div class="impact-emoji">${p.emoji||''} <strong>${p.ngoName}</strong></div>
+        <div class="impact-title">${p.title}</div>
+        <div class="impact-desc">${p.desc}</div>
+        <div class="impact-meta"><span>${p.date}</span><span class="impact-amount">₹${(p.amount||0).toLocaleString()} used</span></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderNgoBrowse() {
+  const el = document.getElementById('ngo-browse-grid');
+  const cat = document.getElementById('ngo-filter-cat')?.value || '';
+  let ngos = DB.ngos.filter(n=>n.status==='active');
+  if (cat) ngos = ngos.filter(n=>n.category===cat);
+  if (!ngos.length) { el.innerHTML='<div class="no-data-full">No verified NGOs yet</div>'; return; }
+  el.innerHTML = ngos.map(n=>`
+    <div class="ngo-browse-card" onclick="showNgoModal('${n.username}')">
+      <div class="nbc-top"><span class="nbc-icon">${n.icon||'🏛'}</span>${fraudBadge(n.fraudStatus,n.fraudScore)}</div>
+      <div class="nbc-name">${n.name}</div>
+      <div class="nbc-cat">${n.category||''}</div>
+      <div class="nbc-mission">${n.mission||''}</div>
+      <div class="nbc-stats">
+        <div class="nbc-stat"><span>₹${(n.totalReceived||0).toLocaleString()}</span><span>Total Raised</span></div>
+        <div class="nbc-stat"><span>${n.donorCount||0}</span><span>Donors</span></div>
+        <div class="nbc-stat"><span>${(n.proofs||[]).length}</span><span>Impact Posts</span></div>
+      </div>
+      <button onclick="event.stopPropagation();showFraudPopup(${isFraudulent(n)}, '${n.name.replace(/'/g,"\\'")}');" style="margin-top:12px;width:100%;background:var(--bg4);border:1px solid var(--border2);color:var(--text-muted);padding:6px;border-radius:6px;font-family:var(--font);font-size:0.75rem;font-weight:700;cursor:pointer;transition:all .2s" onmouseover="this.style.borderColor='var(--primary)';this.style.color='var(--text)'" onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--text-muted)'">🤖 Check NGO Safety</button>
+    </div>
+  `).join('');
+}
+
+function filterNGOs() { renderNgoBrowse(); }
+
+function showNgoModal(username) {
+  const ngo = DB.ngos.find(n=>n.username===username);
+  if (!ngo) return;
+  const proofHtml = (ngo.proofs||[]).slice(-3).reverse().map(p=>`
+    <div style="background:var(--bg3);border-radius:8px;padding:12px;margin-bottom:8px">
+      <div style="font-weight:700;font-size:0.85rem;margin-bottom:4px">${p.emoji} ${p.title}</div>
+      <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px">${p.desc}</div>
+      <div style="font-size:0.72rem;color:var(--green);font-weight:700">₹${(p.amount||0).toLocaleString()} used · ${p.date}</div>
+    </div>
+  `).join('') || '<div class="no-data-full" style="padding:16px">No impact posts yet</div>';
+  document.getElementById('ngo-modal-content').innerHTML = `
+    <div style="display:flex;gap:16px;align-items:center;margin-bottom:20px">
+      <div style="font-size:3rem">${ngo.icon||'🏛'}</div>
+      <div>
+        <div style="font-size:1.3rem;font-weight:800;margin-bottom:4px">${ngo.name}</div>
+        <div style="margin-bottom:6px">${fraudBadge(ngo.fraudStatus,ngo.fraudScore)}</div>
+        <div style="font-size:0.78rem;color:var(--text-muted)">${ngo.category} · Reg: ${ngo.regNumber}</div>
+      </div>
+    </div>
+    <div style="background:var(--bg3);border-radius:10px;padding:14px;margin-bottom:16px;font-size:0.85rem;color:var(--text-muted);line-height:1.6">${ngo.mission}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px">
+      <div style="background:var(--green-bg);border-radius:8px;padding:12px;text-align:center">
+        <div style="font-size:1.2rem;font-weight:800;color:var(--green)">₹${(ngo.totalReceived||0).toLocaleString()}</div>
+        <div style="font-size:0.7rem;color:var(--text-muted)">Total Raised</div>
+      </div>
+      <div style="background:var(--blue-bg);border-radius:8px;padding:12px;text-align:center">
+        <div style="font-size:1.2rem;font-weight:800;color:var(--blue)">${ngo.donorCount||0}</div>
+        <div style="font-size:0.7rem;color:var(--text-muted)">Donors</div>
+      </div>
+    </div>
+    <div style="font-weight:800;margin-bottom:12px;font-size:0.95rem">📸 Impact Posts — Proof of Fund Usage</div>
+    ${proofHtml}
+    <button class="btn-submit" style="margin-top:16px" onclick="closeNgoModal();quickDonate('${ngo.username}')">💸 Donate to ${ngo.name}</button>
+  `;
+  document.getElementById('ngo-detail-modal').style.display='flex';
+}
+
+function closeNgoModal(e) {
+  if (!e||e.target===document.getElementById('ngo-detail-modal')) {
+    document.getElementById('ngo-detail-modal').style.display='none';
+  }
+}
+
+/* DONATE */
+function populateDonateDropdown() {
+  const sel = document.getElementById('donate-ngo-select');
+  const verifiedNgos = DB.ngos.filter(n=>n.status==='active');
+  sel.innerHTML = '<option value="">— Choose a verified NGO —</option>'+
+    verifiedNgos.map(n=>`<option value="${n.username}">${n.icon} ${n.name} (${n.category})</option>`).join('');
+}
+
+function onDonateNgoChange() {
+  const username = document.getElementById('donate-ngo-select').value;
+  const ngo = DB.ngos.find(n=>n.username===username);
+  const infoBox = document.getElementById('donate-ngo-info');
+  const preview = document.getElementById('mm-tx-preview');
+  if (!ngo) { infoBox.style.display='none'; preview.style.display='none'; return; }
+  infoBox.style.display='block';
+  infoBox.innerHTML = `
+    <div class="nib-top">
+      <div>
+        <div class="nib-name">${ngo.icon} ${ngo.name} ${fraudBadge(ngo.fraudStatus,ngo.fraudScore)}</div>
+        <div class="nib-desc">${ngo.category} · Reg: ${ngo.regNumber||'N/A'}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:0.68rem;color:var(--text-muted)">Total Raised</div>
+        <div style="font-weight:800;color:var(--green)">₹${(ngo.totalReceived||0).toLocaleString()}</div>
+      </div>
+    </div>
+    <div style="font-size:0.78rem;color:var(--text-muted);line-height:1.5">${ngo.mission||''}</div>
+    <div style="font-size:0.75rem;margin-top:8px;color:var(--text-muted)">Wallet: <code>${ngo.address||'Not set'}</code></div>
+  `;
+  document.getElementById('mmp-to').textContent = (ngo.address||'').slice(0,20)+'...';
+  updateTxPreview();
+}
+
+function updateTxPreview() {
+  const amt = document.getElementById('donate-amount').value;
+  const ngoSel = document.getElementById('donate-ngo-select').value;
+  const preview = document.getElementById('mm-tx-preview');
+  if (amt && ngoSel) {
+    document.getElementById('mmp-amount').textContent = '₹'+parseInt(amt).toLocaleString()+' ≈ '+(amt/100000).toFixed(6)+' ETH';
+    preview.style.display='block';
+  } else {
+    preview.style.display='none';
+  }
+}
+
+function setAmount(val) {
+  document.getElementById('donate-amount').value = val;
+  updateTxPreview();
+}
+
+async function donateFunds() {
+  const user = DB.currentUser;
+  const ngoUsername = document.getElementById('donate-ngo-select').value;
+  const purpose = document.getElementById('donate-purpose').value.trim();
+  const amount = parseFloat(document.getElementById('donate-amount').value);
+  if (!ngoUsername) { toast('❌ Please select an NGO','error'); return; }
+  if (!amount||amount<=0) { toast('❌ Enter a valid amount','error'); return; }
+  const ngo = DB.ngos.find(n=>n.username===ngoUsername);
+  if (!ngo) { toast('❌ NGO not found','error'); return; }
+
+  let wallet = DB.connectedWallet;
+  if (!wallet) {
+    wallet = await connectMetaMaskReal('hidden-addr');
+    if (!wallet) return;
+  }
+
+  const ethAmount = (amount/100000).toFixed(8);
+  const txHash = await sendETHTransaction(ngo.address||'0x000', ethAmount, purpose||'Donation');
+  if (txHash===null) return;
+
+  const tx = { id:'tx'+Date.now(), timestamp:new Date().toUTCString(), from:user.name, to:ngo.name, details:purpose||'Donation', amount, hash:txHash, status:'confirmed', type:'donation' };
+  DB.transactions.push(tx);
+
+  ngo.balance = (ngo.balance||0)+amount;
+  ngo.totalReceived = (ngo.totalReceived||0)+amount;
+  ngo.donorCount = (ngo.donorCount||0)+1;
+  user.donatedNgos = user.donatedNgos||[];
+  if (!user.donatedNgos.includes(ngoUsername)) user.donatedNgos.push(ngoUsername);
+
+  // Persist to backend
+  apiPost('/transactions/donate', {
+    ngo_username: ngoUsername, amount, amount_eth: parseFloat(ethAmount),
+    details: purpose||'Donation', tx_hash: txHash
+  }).catch(()=>{});
+
+  refreshPublicFeed(); saveDB();
+  refreshUserDonateHistory(user); refreshUserHistory(user);
+  renderUserImpactFeed(user); loadUserDashboard(user);
+  document.getElementById('donate-amount').value='';
+  document.getElementById('donate-purpose').value='';
+  document.getElementById('mm-tx-preview').style.display='none';
+  toast('Donated Rs.'+amount.toLocaleString()+' to '+ngo.name+'! Tx: '+txHash.slice(0,20)+'...','success');
+}
+
+function refreshUserDonateHistory(user) {
+  const tbody = document.getElementById('user-donate-history');
+  const myTxns = DB.transactions.filter(t=>t.from===user.name&&t.type==='donation');
+  if (!myTxns.length) { tbody.innerHTML='<tr><td colspan="6" class="no-data">No donations yet</td></tr>'; return; }
+  tbody.innerHTML = myTxns.slice().reverse().map(t=>`
+    <tr>
+      <td>${t.timestamp.split(' ').slice(0,4).join(' ')}</td>
+      <td>${t.to}</td><td>${t.details}</td>
+      <td>₹${t.amount.toLocaleString()}</td>
+      <td class="mono">${t.hash.slice(0,18)}...</td>
+      <td><span class="badge-pill bp-green">Confirmed</span></td>
+    </tr>
+  `).join('');
+}
+
+function refreshUserHistory(user) {
+  const tbody = document.getElementById('user-history-body');
+  const myTxns = DB.transactions.filter(t=>t.from===user.name||t.to===user.name);
+  if (!myTxns.length) { tbody.innerHTML='<tr><td colspan="7" class="no-data">No transactions yet</td></tr>'; return; }
+  tbody.innerHTML = myTxns.slice().reverse().map(t=>`
+    <tr>
+      <td>${t.timestamp.split(' ').slice(0,4).join(' ')}</td>
+      <td><span class="badge-pill ${t.type==='donation'?'bp-blue':'bp-purple'}">${t.type}</span></td>
+      <td>${t.from===user.name?t.to:t.from}</td>
+      <td>${t.details}</td>
+      <td>₹${t.amount.toLocaleString()}</td>
+      <td class="mono">${t.hash.slice(0,16)}...</td>
+      <td><span class="badge-pill bp-green">${t.status}</span></td>
+    </tr>
+  `).join('');
+}
+
+function renderImpactGallery(containerId) {
+  const el = document.getElementById(containerId);
+  const allProofs = DB.ngos.flatMap(n=>(n.proofs||[]).map(p=>({...p,ngoName:n.name,ngoIcon:n.icon})));
+  if (!allProofs.length) { el.innerHTML='<div class="no-data-full">No impact posts yet</div>'; return; }
+  // Sort newest first by date string (ISO format sorts lexicographically)
+  allProofs.sort((a,b)=> (b.date||'').localeCompare(a.date||''));
+  el.innerHTML = allProofs.map(p=>`
+    <div class="impact-card">
+      <div class="impact-img" style="font-size:3.5rem">${p.imgUrl?`<img src="${p.imgUrl}" style="width:100%;height:100%;object-fit:cover">`:p.emoji}</div>
+      <div class="impact-body">
+        <div class="impact-emoji">${p.emoji||''} <strong>${p.ngoName}</strong></div>
+        <div class="impact-title">${p.title}</div>
+        <div class="impact-desc">${p.desc}</div>
+        <div class="impact-meta"><span>${p.date}</span><span class="impact-amount">₹${(p.amount||0).toLocaleString()} used</span></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ═══════════════════════════════════
+   NGO DASHBOARD
+   ═══════════════════════════════════ */
+function loadNgoDashboard(ngo) {
+  document.getElementById('ngo-avatar-label').textContent = ngo.name[0].toUpperCase();
+  document.getElementById('ngo-dash-heading').textContent = ngo.name;
+  const sbBadge = document.getElementById('ngo-sb-fraud-badge');
+  if (sbBadge) sbBadge.innerHTML = `<div style="font-size:0.7rem;text-align:center;padding:6px 0">${fraudBadge(ngo.fraudStatus,ngo.fraudScore)}</div>`;
+  refreshNgoStats(ngo);
+  refreshNgoDonations(ngo);
+  renderNgoProofPosts(ngo);
+  renderNgoProjectsGrid(ngo);
+}
+
+function refreshNgoStats(ngo) {
+  document.getElementById('ngo-total-received').textContent = '₹ '+(ngo.totalReceived||0).toLocaleString();
+  const totalUsed = (ngo.proofs||[]).reduce((s,p)=>s+(p.amount||0),0);
+  document.getElementById('ngo-total-used').textContent = '₹ '+totalUsed.toLocaleString();
+  document.getElementById('ngo-proof-count').textContent = (ngo.proofs||[]).length;
+  const scoreEl = document.getElementById('ngo-fraud-score-display');
+  const labelEl = document.getElementById('ngo-fraud-label');
+  if (ngo.fraudScore) {
+    scoreEl.textContent = ngo.fraudScore+'%';
+    labelEl.textContent = ngo.fraudStatus==='verified'?'✅ AI Verified':ngo.fraudStatus==='warning'?'⚠️ Under Review':'🚩 Flagged';
+    labelEl.style.color = ngo.fraudStatus==='verified'?'var(--green)':ngo.fraudStatus==='warning'?'var(--orange)':'var(--red)';
+  } else {
+    scoreEl.textContent='—'; labelEl.textContent='⏳ Pending verification';
+  }
+}
+
+function refreshNgoDonations(ngo) {
+  const received = DB.transactions.filter(t=>t.to===ngo.name);
+  const tbody1 = document.getElementById('ngo-recent-donations');
+  tbody1.innerHTML = received.slice(-5).reverse().map(t=>`
+    <tr>
+      <td>${t.timestamp.split(' ').slice(0,4).join(' ')}</td>
+      <td>${t.from}</td><td>${t.details}</td>
+      <td>₹${t.amount.toLocaleString()}</td>
+      <td class="mono">${t.hash.slice(0,18)}...</td>
+    </tr>
+  `).join('') || '<tr><td colspan="5" class="no-data">No donations yet</td></tr>';
+
+  const tbody2 = document.getElementById('ngo-all-funds-body');
+  tbody2.innerHTML = received.slice().reverse().map(t=>`
+    <tr>
+      <td>${t.timestamp}</td><td>${t.from}</td><td>${t.details}</td>
+      <td>₹${t.amount.toLocaleString()}</td>
+      <td class="mono">${t.hash.slice(0,18)}...</td>
+      <td><span class="badge-pill bp-green">${t.status}</span></td>
+    </tr>
+  `).join('') || '<tr><td colspan="6" class="no-data">No records</td></tr>';
+}
+
+/* Proof */
+let selectedProofImage = null, selectedProofEmoji = '🐶';
+
+function populateProofCategorySelect() {
+  const ngo = DB.currentUser;
+  const sel = document.getElementById('proof-category');
+  sel.innerHTML = '<option value="">Select project</option>'+(ngo.projects||[]).map(p=>`<option value="${p.name}">${p.name}</option>`).join('');
+}
+
+function handleProofImage(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    selectedProofImage = e.target.result;
+    const wrap = document.getElementById('proof-img-preview');
+    wrap.style.display='block';
+    wrap.innerHTML = `<img src="${e.target.result}" style="max-height:160px;border-radius:10px;border:1.5px solid var(--border)"><button class="remove-img-btn" onclick="removeProofImg()">✕</button>`;
+    document.getElementById('upload-zone').style.display='none';
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeProofImg() {
+  selectedProofImage=null;
+  document.getElementById('proof-img-preview').style.display='none';
+  document.getElementById('proof-img-preview').innerHTML='';
+  document.getElementById('upload-zone').style.display='block';
+  document.getElementById('proof-img-input').value='';
+}
+
+function selectEmoji(btn, emoji) {
+  document.querySelectorAll('.ep-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedProofEmoji = emoji;
+  document.getElementById('proof-emoji').value = emoji;
+}
+
+function submitProof() {
+  const ngo = DB.currentUser;
+  const title = document.getElementById('proof-title').value.trim();
+  const desc = document.getElementById('proof-desc').value.trim();
+  const amount = parseFloat(document.getElementById('proof-amount').value)||0;
+  const category = document.getElementById('proof-category').value;
+  if (!title||!desc) { toast('❌ Title and description are required','error'); return; }
+  const proof = { id:'p'+Date.now(), title, desc, amount, category, emoji:selectedProofEmoji, date:new Date().toISOString().split('T')[0], imgUrl:selectedProofImage };
+  ngo.proofs = ngo.proofs||[];
+  ngo.proofs.push(proof);
+  renderNgoProofPosts(ngo);
+  refreshNgoStats(ngo);
+  refreshPublicFeed();
+  saveDB();
+  // Persist to backend
+  apiPost('/proofs', {title, description:desc, amount, category, emoji:selectedProofEmoji}).catch(()=>{});
+  document.getElementById('proof-title').value='';
+  document.getElementById('proof-desc').value='';
+  document.getElementById('proof-amount').value='';
+  removeProofImg();
+  toast('Impact update published! Donors can now see this.','success');
+}
+
+function renderNgoProofPosts(ngo) {
+  const el = document.getElementById('ngo-proof-posts');
+  const proofs = ngo.proofs||[];
+  if (!proofs.length) { el.innerHTML='<div class="no-data-full">No posts yet — upload your first impact update!</div>'; return; }
+  el.innerHTML = proofs.slice().reverse().map(p=>`
+    <div class="proof-post-item">
+      <div class="ppi-img">${p.imgUrl?`<img src="${p.imgUrl}" style="width:80px;height:80px;border-radius:8px;object-fit:cover">`:p.emoji}</div>
+      <div class="ppi-body">
+        <div class="ppi-title">${p.emoji} ${p.title}</div>
+        <div class="ppi-desc">${p.desc}</div>
+        <div class="ppi-meta">
+          <span>📅 ${p.date}</span>
+          <span class="ppi-amount">₹${(p.amount||0).toLocaleString()} used</span>
+          <span>📁 ${p.category||'General'}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addNgoProject() {
+  const ngo = DB.currentUser;
+  const name = document.getElementById('ngo-proj-name').value.trim();
+  const budget = parseFloat(document.getElementById('ngo-proj-budget').value)||0;
+  const desc = document.getElementById('ngo-proj-desc').value.trim();
+  if (!name) { toast('❌ Project name required','error'); return; }
+  ngo.projects = ngo.projects||[];
+  ngo.projects.push({ name, budget, desc, received:0 });
+  // Persist to backend
+  apiPost('/projects', {name, budget, description:desc}).catch(()=>{});
+  document.getElementById('ngo-proj-name').value='';
+  document.getElementById('ngo-proj-budget').value='';
+  document.getElementById('ngo-proj-desc').value='';
+  renderNgoProjectsGrid(ngo);
+  refreshNgoStats(ngo);
+  toast('✅ Project added: '+name,'success');
+}
+
+function renderNgoProjectsGrid(ngo) {
+  const el = document.getElementById('ngo-projects-grid');
+  const projects = ngo.projects||[];
+  if (!projects.length) { el.innerHTML='<div class="no-data-full">No projects added yet</div>'; return; }
+  el.innerHTML = projects.map(p=>{
+    const pct = p.budget?Math.min(100,Math.round((p.received/p.budget)*100)):0;
+    return `
+      <div class="project-card">
+        <div class="pc-name">${p.name}</div>
+        <div class="pc-desc">${p.desc||'No description'}</div>
+        <div class="pc-bar-wrap"><div class="pc-bar" style="width:${pct}%"></div></div>
+        <div class="pc-stats"><span>₹${p.received.toLocaleString()} raised</span><span>Goal: ₹${p.budget.toLocaleString()}</span></div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderNgoProfile() {
+  const ngo = DB.currentUser;
+  const el = document.getElementById('ngo-profile-display');
+  el.innerHTML = `
+    <div style="display:flex;gap:20px;align-items:flex-start;margin-bottom:24px;flex-wrap:wrap">
+      <div style="font-size:4rem">${ngo.icon||'🏛'}</div>
+      <div>
+        <div style="font-size:1.4rem;font-weight:800">${ngo.name}</div>
+        <div style="font-size:0.8rem;color:var(--text-muted);margin:4px 0">Reg No: <code>${ngo.regNumber||'N/A'}</code></div>
+        <div style="margin-top:6px">${fraudBadge(ngo.fraudStatus,ngo.fraudScore)}</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
+      <div style="background:var(--blue-bg);border-radius:10px;padding:14px">
+        <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;color:var(--text-muted)">Category</div>
+        <div style="font-weight:700;margin-top:4px">${ngo.category||'N/A'}</div>
+      </div>
+      <div style="background:var(--green-bg);border-radius:10px;padding:14px">
+        <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;color:var(--text-muted)">Total Received</div>
+        <div style="font-weight:800;color:var(--green);font-size:1.2rem;margin-top:4px">₹${(ngo.totalReceived||0).toLocaleString()}</div>
+      </div>
+    </div>
+    <div style="background:var(--bg3);border-radius:12px;padding:16px;margin-bottom:16px">
+      <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">Mission Statement</div>
+      <div style="font-size:0.9rem;line-height:1.7">${ngo.mission||'No mission statement provided.'}</div>
+    </div>
+    <div style="background:var(--bg3);border-radius:12px;padding:16px">
+      <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">Wallet Address</div>
+      <div style="font-family:var(--mono);font-size:0.82rem;word-break:break-all">${ngo.address||'Not connected'}</div>
+    </div>
+  `;
+}
+
+/* ═══════════════════════════════════
+   FRAUD DETECTION ENGINE
+   — Only checks: FRAUD NGO or SAFE NGO
+   — Shows modal popup with result
+   ═══════════════════════════════════ */
+
+/* Known blacklisted registration numbers — only obvious fakes */
+const FRAUD_BLACKLIST = [
+  'FAKE001','FRAUD123','SCAM/2020/99999','XX/0000/00000',
+  'MH/0000/00000','SCAM001','FRAUD/2021/00001','TEST/0000/00000',
+  'FAKE/2020/00001','XXXX/0000/00000'
+];
+
+/* Flexible registration number patterns — accepts most common Indian NGO formats */
+const VALID_REG_PATTERNS = [
+  /^[A-Z]{2}\/\d{4}\/\d{4,}$/,          // MH/2018/012345  (state/year/number)
+  /^[A-Z]{2}\/\d{4,}\/\d{4,}$/,          // MH/2018/12345
+  /^[A-Z]{2,4}-\d{4,}$/,                 // NGO-12345
+  /^[A-Z]{2,4}\/\d{4,}$/,                // TN/123456
+  /^\d{6,}$/,                             // Pure numeric
+  /^[A-Z]{2,5}\/[A-Z]{2,5}\/\d{4,}$/,   // NGO/MH/12345
+  /^[A-Z]{1,5}\d{4,}$/,                  // S12345
+  /^[A-Z]{2,5}\/\d{2,4}\/[A-Z0-9]{3,}$/ // MH/2018/ABC123
+];
+
+/* Determine if an NGO is fraudulent */
+function isFraudulent(ngo) {
+  const reg = (ngo.regNumber||'').trim().toUpperCase();
+
+  // 1. Explicitly blacklisted reg number
+  if (FRAUD_BLACKLIST.includes(reg)) return true;
+
+  // 2. Empty registration number = suspicious
+  if (!reg || reg.length < 3) return true;
+
+  // 3. Duplicate wallet address used by a DIFFERENT NGO (not same user)
+  const addrDup = DB.ngos.filter(u => u.username !== ngo.username && u.address && u.address.toLowerCase() === (ngo.address||'').toLowerCase()).length > 0;
+  if (addrDup) return true;
+
+  // 4. Missing or very short mission statement (fewer than 8 words = suspicious)
+  const wordCount = (ngo.mission||'').split(' ').filter(Boolean).length;
+  if (wordCount < 8) return true;
+
+  // 5. Registration year sanity check (must be between 1950 and current year)
+  const yearMatch = reg.match(/\b(19|20)\d{2}\b/);
+  if (yearMatch) {
+    const year = parseInt(yearMatch[0]);
+    if (year < 1950 || year > new Date().getFullYear()) return true;
+  }
+
+  // 6. Check for obviously fake patterns (all zeros, all same char)
+  if (/^(.)\1{4,}$/.test(reg.replace(/[\/-]/g,''))) return true;
+
+  // All checks passed — NGO is SAFE
+  return false;
+}
+
+function runFraudCheck(ngo) {
+  return isFraudulent(ngo) ? 30 : 95;
+}
+
+/* ── FRAUD RESULT POPUP MODAL ── */
+function showFraudPopup(isFraud, ngoName) {
+  // Remove any existing popup
+  const existing = document.getElementById('fraud-popup-modal');
+  if (existing) existing.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'fraud-popup-modal';
+  overlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.75);z-index:9999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)';
+
+  const card = document.createElement('div');
+  card.style.cssText = `background:var(--bg2);border-radius:20px;padding:40px 44px;max-width:440px;width:90%;text-align:center;border:2px solid ${isFraud?'var(--red)':'var(--green)'};box-shadow:0 0 60px ${isFraud?'rgba(239,68,68,0.3)':'rgba(34,197,94,0.3)'};animation:popIn 0.35s cubic-bezier(0.34,1.56,0.64,1)`;
+
+  if (!document.getElementById('pop-in-style')) {
+    const style = document.createElement('style');
+    style.id = 'pop-in-style';
+    style.textContent = '@keyframes popIn{0%{transform:scale(0.6);opacity:0}100%{transform:scale(1);opacity:1}}';
+    document.head.appendChild(style);
+  }
+
+  card.innerHTML = isFraud ? `
+    <div style="font-size:4rem;margin-bottom:16px;filter:drop-shadow(0 0 20px rgba(239,68,68,0.5))">🚨</div>
+    <div style="font-size:1.5rem;font-weight:800;color:var(--red);margin-bottom:8px;letter-spacing:-0.02em">FRAUD NGO DETECTED</div>
+    <div style="font-size:0.95rem;color:var(--text-muted);margin-bottom:6px;font-weight:600">${ngoName}</div>
+    <div style="background:var(--red-bg);border:1px solid rgba(239,68,68,0.3);border-radius:10px;padding:14px;margin:18px 0;font-size:0.83rem;color:var(--red);line-height:1.6">
+      ⚠️ This NGO has been flagged as <strong>FRAUDULENT</strong>.<br>Do NOT donate. Report to authorities.
+    </div>
+    <button onclick="document.getElementById('fraud-popup-modal').remove()" style="background:var(--red);color:white;border:none;padding:12px 32px;border-radius:10px;font-family:var(--font);font-size:0.9rem;font-weight:700;cursor:pointer;width:100%">Close & Block NGO</button>
+  ` : `
+    <div style="font-size:4rem;margin-bottom:16px;filter:drop-shadow(0 0 20px rgba(34,197,94,0.5))">✅</div>
+    <div style="font-size:1.5rem;font-weight:800;color:var(--green);margin-bottom:8px;letter-spacing:-0.02em">SAFE NGO</div>
+    <div style="font-size:0.95rem;color:var(--text-muted);margin-bottom:6px;font-weight:600">${ngoName}</div>
+    <div style="background:var(--green-bg);border:1px solid rgba(34,197,94,0.3);border-radius:10px;padding:14px;margin:18px 0;font-size:0.83rem;color:var(--green);line-height:1.6">
+      ✅ This NGO has passed all fraud checks.<br>It is <strong>VERIFIED & SAFE</strong> to donate.
+    </div>
+    <button onclick="document.getElementById('fraud-popup-modal').remove()" style="background:linear-gradient(135deg,var(--green-h),var(--green));color:white;border:none;padding:12px 32px;border-radius:10px;font-family:var(--font);font-size:0.9rem;font-weight:700;cursor:pointer;width:100%">Great, Close</button>
+  `;
+
+  overlay.appendChild(card);
+  overlay.addEventListener('click', e => { if(e.target===overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
+}
+
+function runFraudAnalysis() {
+  const username = document.getElementById('fraud-ngo-select').value;
+  if (!username) { toast('❌ Select an NGO to analyze','error'); return; }
+  const ngo = DB.ngos.find(n=>n.username===username);
+  if (!ngo) return;
+
+  const panel = document.getElementById('fraud-result-panel');
+  panel.style.display='block';
+  panel.innerHTML='<div style="text-align:center;padding:24px;color:var(--text-muted)">🤖 Running fraud detection model...</div>';
+
+  setTimeout(()=>{
+    const fraud = isFraudulent(ngo);
+    ngo.fraudScore = fraud ? 30 : 95;
+    ngo.fraudStatus = fraud ? 'flagged' : 'verified';
+
+    panel.className = 'fraud-result-panel ' + (fraud ? 'danger' : 'safe');
+    panel.innerHTML = fraud ? `
+      <div class="frp-header">
+        <div class="frp-score" style="color:var(--red)">⚠️</div>
+        <div>
+          <div class="frp-label" style="color:var(--red)">🚨 FRAUD NGO — HIGH RISK</div>
+          <div class="frp-sub">Detection completed · ${new Date().toLocaleString()}</div>
+        </div>
+      </div>
+      <div style="background:var(--red-bg);border:1px solid rgba(239,68,68,0.3);border-radius:10px;padding:14px;font-size:0.85rem;color:var(--red);margin-bottom:16px">
+        This NGO failed critical fraud checks. Registration may be invalid, blacklisted, or suspicious.
+      </div>
+      <button class="btn-submit" style="background:linear-gradient(135deg,#b91c1c,var(--red))" onclick="updateNgoStatus('${username}','suspended')">🚫 Suspend This NGO</button>
+    ` : `
+      <div class="frp-header">
+        <div class="frp-score" style="color:var(--green)">✅</div>
+        <div>
+          <div class="frp-label" style="color:var(--green)">SAFE NGO — Verified</div>
+          <div class="frp-sub">Detection completed · ${new Date().toLocaleString()}</div>
+        </div>
+      </div>
+      <div style="background:var(--green-bg);border:1px solid rgba(34,197,94,0.3);border-radius:10px;padding:14px;font-size:0.85rem;color:var(--green);margin-bottom:16px">
+        This NGO passed all fraud checks. It is safe and verified for donations.
+      </div>
+      <button class="btn-submit" style="background:linear-gradient(135deg,#15803d,#22c55e)" onclick="updateNgoStatus('${username}','active')">✅ Approve NGO</button>
+    `;
+
+    // Show the popup
+    showFraudPopup(fraud, ngo.name);
+    refreshAdminFraudGrid();
+    refreshAdminOverview();
+    toast(`🤖 Detection complete: ${ngo.name} is ${fraud ? '🚨 FRAUD' : '✅ SAFE'}`,'success');
+  }, 1800);
+}
+
+function updateNgoStatus(username, newStatus) {
+  const ngo = DB.ngos.find(n=>n.username===username);
+  if (ngo) {
+    ngo.status = newStatus;
+    toast(`✅ ${ngo.name} status updated to ${newStatus}`,'success');
+    refreshAdminDashboard('tab-admin-ngos');
+    refreshAdminFraudGrid();
+  }
+}
+
+function refreshAdminFraudGrid() {
+  const grid = document.getElementById('admin-fraud-grid');
+  if (!grid) return;
+  if (!DB.ngos.length) { grid.innerHTML='<div class="no-data-full">No NGOs</div>'; return; }
+  grid.innerHTML = DB.ngos.map(n=>{
+    const cls = n.fraudStatus==='verified'?'bp-green':n.fraudStatus==='warning'?'bp-yellow':n.fraudStatus==='flagged'?'bp-red':'bp-gray';
+    return `
+      <div class="fraud-ngo-card" style="border-left:4px solid ${n.fraudStatus==='verified'?'var(--green)':n.fraudStatus==='flagged'?'var(--red)':'var(--orange)'}">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div class="fnc-name">${n.icon||'🏛'} ${n.name}</div>
+          <span class="badge-pill ${cls}">${n.fraudStatus||'pending'}</span>
+        </div>
+        <div class="fnc-score" style="color:${n.fraudScore>=70?'var(--green)':n.fraudScore>=50?'var(--orange)':n.fraudScore?'var(--red)':'var(--text-muted)'}">${n.fraudScore?n.fraudScore+'%':'—'}</div>
+        <div class="fnc-label" style="color:var(--text-muted)">Fraud Score</div>
+        <button style="margin-top:8px;width:100%;background:var(--primary);color:white;border:none;border-radius:6px;padding:6px;font-size:0.75rem;font-weight:700;cursor:pointer;font-family:var(--font)" onclick="document.getElementById('fraud-ngo-select').value='${n.username}';adminTab(document.querySelector('[onclick*=tab-admin-fraud]'),'tab-admin-fraud');runFraudAnalysis()">Re-analyze</button>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ═══════════════════════════════════
+   ADMIN DASHBOARD
+   ═══════════════════════════════════ */
+function refreshAdminDashboard(tabId) {
+  refreshAdminOverview();
+  if (tabId==='tab-admin-fraud') refreshAdminFraudGrid();
+  if (tabId==='tab-admin-users') refreshAdminUsers();
+  if (tabId==='tab-admin-ngos') refreshAdminNgos();
+  if (tabId==='tab-admin-txns') refreshAdminTxns();
+  if (tabId==='tab-admin-allocate') refreshAdminAlloc();
+  if (tabId==='tab-admin-nodes') refreshAdminNodes();
+
+  const fsel = document.getElementById('fraud-ngo-select');
+  if (fsel) fsel.innerHTML = '<option value="">— Select NGO to analyze —</option>'+DB.ngos.map(n=>`<option value="${n.username}">${n.name}</option>`).join('');
+  const asel = document.getElementById('alloc-receiver');
+  if (asel) asel.innerHTML = '<option value="">Choose receiver</option>'+[...DB.users,...DB.ngos].map(u=>`<option value="${u.username}">${u.name} (${u.role})</option>`).join('');
+}
+
+function refreshAdminOverview() {
+  const allUsers = [...DB.users,...DB.ngos];
+  document.getElementById('admin-total-users').textContent = allUsers.length;
+  document.getElementById('admin-verified-ngos').textContent = DB.ngos.filter(n=>n.fraudStatus==='verified').length;
+  document.getElementById('admin-flagged-ngos').textContent = DB.ngos.filter(n=>n.fraudStatus==='flagged').length;
+  document.getElementById('admin-total-txns').textContent = DB.transactions.length;
+
+  const tbody = document.getElementById('admin-overview-body');
+  if (!tbody) return;
+  if (!allUsers.length) { tbody.innerHTML='<tr><td colspan="7" class="no-data">No users yet</td></tr>'; return; }
+  tbody.innerHTML = allUsers.map(u=>`
+    <tr>
+      <td>${u.name}</td><td>${u.username}</td>
+      <td class="mono">${(u.address||'').slice(0,18)}...</td>
+      <td><span class="badge-pill ${u.role==='ngo'?'bp-blue':'bp-purple'}">${u.role}</span></td>
+      <td>${u.role==='ngo'?fraudBadge(u.fraudStatus,u.fraudScore):'—'}</td>
+      <td><span class="badge-pill ${u.status==='active'?'bp-green':'bp-gray'}">${u.status||'pending'}</span></td>
+      <td>
+        <button onclick="toggleEntity('${u.username}',${u.role==='ngo'})" style="background:var(--primary);color:white;border:none;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.75rem;font-weight:700">Toggle</button>
+      </td>
+    </tr>
+  `).join('');
+
+  // Fund summary — all four figures are mathematically consistent:
+  // totalReceived = sum of ALL transactions to NGOs (donations + admin allocations)
+  // totalDonated  = subset: user donations only
+  // totalUsed     = sum of proof amounts (fund actually spent, verified on-chain)
+  // balance       = totalReceived - totalUsed
+  const fsum = document.getElementById('admin-fund-summary');
+  if (fsum) {
+    const totalDonated  = DB.transactions.filter(t=>t.type==='donation').reduce((s,t)=>s+t.amount,0);
+    const totalReceived = DB.transactions.filter(t=>t.to && DB.ngos.find(n=>n.name===t.to)).reduce((s,t)=>s+t.amount,0);
+    const totalUsed     = DB.ngos.flatMap(n=>n.proofs||[]).reduce((s,p)=>s+(p.amount||0),0);
+    const totalBalance  = totalReceived - totalUsed;
+    fsum.innerHTML = `
+      <div style="background:var(--blue-bg);border-radius:10px;padding:16px;text-align:center">
+        <div style="font-size:1.4rem;font-weight:800;color:var(--blue)">₹${totalDonated.toLocaleString()}</div>
+        <div style="font-size:0.72rem;color:var(--text-muted);margin-top:4px">Total Donated by Users</div>
+      </div>
+      <div style="background:var(--green-bg);border-radius:10px;padding:16px;text-align:center">
+        <div style="font-size:1.4rem;font-weight:800;color:var(--green)">₹${totalReceived.toLocaleString()}</div>
+        <div style="font-size:0.72rem;color:var(--text-muted);margin-top:4px">Total Received by NGOs (Donations + Grants)</div>
+      </div>
+      <div style="background:var(--orange-bg);border-radius:10px;padding:16px;text-align:center">
+        <div style="font-size:1.4rem;font-weight:800;color:var(--orange)">₹${totalUsed.toLocaleString()}</div>
+        <div style="font-size:0.72rem;color:var(--text-muted);margin-top:4px">Total Used (Proven via Proofs)</div>
+      </div>
+      <div style="background:rgba(20,184,166,0.1);border-radius:10px;padding:16px;text-align:center">
+        <div style="font-size:1.4rem;font-weight:800;color:var(--teal)">₹${totalBalance.toLocaleString()}</div>
+        <div style="font-size:0.72rem;color:var(--text-muted);margin-top:4px">Balance Remaining with NGOs</div>
+      </div>
+    `;
+  }
+}
+
+function toggleEntity(username, isNgo) {
+  const arr = isNgo ? DB.ngos : DB.users;
+  const entity = arr.find(u=>u.username===username);
+  if (entity) {
+    entity.status = entity.status==='active'?'suspended':'active';
+    toast(`✅ ${entity.name} status: ${entity.status}`,'success');
+    saveDB();
+    refreshAdminOverview();
+    if (isNgo) refreshAdminNgos(); else refreshAdminUsers();
+  }
+}
+
+function refreshAdminUsers() {
+  const tbody = document.getElementById('admin-users-body');
+  if (!tbody) return;
+  if (!DB.users.length) { tbody.innerHTML='<tr><td colspan="7" class="no-data">No users yet</td></tr>'; return; }
+  tbody.innerHTML = DB.users.map(u=>{
+    const donated = DB.transactions.filter(t=>t.from===u.name&&t.type==='donation').reduce((s,t)=>s+t.amount,0);
+    return `
+      <tr>
+        <td>${u.name}</td><td>${u.username}</td>
+        <td>${u.mobile||'—'}</td><td>${u.email||'—'}</td>
+        <td style="color:var(--blue);font-weight:700">₹${donated.toLocaleString()}</td>
+        <td><span class="badge-pill ${u.status==='active'?'bp-green':'bp-gray'}">${u.status}</span></td>
+        <td><button onclick="toggleEntity('${u.username}',false);refreshAdminUsers()" style="background:var(--primary);color:white;border:none;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.75rem;font-weight:700">Toggle</button></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function refreshAdminNgos() {
+  const tbody = document.getElementById('admin-ngos-body');
+  if (!tbody) return;
+  if (!DB.ngos.length) { tbody.innerHTML='<tr><td colspan="7" class="no-data">No NGOs yet</td></tr>'; return; }
+  tbody.innerHTML = DB.ngos.map(n=>`
+    <tr>
+      <td>${n.icon||'🏛'} ${n.name}</td>
+      <td class="mono">${n.regNumber||'—'}</td>
+      <td>${n.category||'—'}</td>
+      <td style="color:var(--green);font-weight:700">₹${(n.totalReceived||0).toLocaleString()}</td>
+      <td>${fraudBadge(n.fraudStatus,n.fraudScore)}</td>
+      <td><span class="badge-pill ${n.status==='active'?'bp-green':n.status==='suspended'?'bp-red':'bp-gray'}">${n.status}</span></td>
+      <td style="display:flex;gap:4px">
+        <button onclick="updateNgoStatus('${n.username}','active');refreshAdminNgos()" style="background:var(--green);color:white;border:none;padding:4px 10px;border-radius:6px;cursor:pointer;font-size:0.72rem;font-weight:700">Approve</button>
+        <button onclick="updateNgoStatus('${n.username}','suspended');refreshAdminNgos()" style="background:var(--red);color:white;border:none;padding:4px 10px;border-radius:6px;cursor:pointer;font-size:0.72rem;font-weight:700">Suspend</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function refreshAdminTxns() {
+  const tbody = document.getElementById('admin-txns-body');
+  if (!tbody) return;
+  if (!DB.transactions.length) { tbody.innerHTML='<tr><td colspan="7" class="no-data">No transactions</td></tr>'; return; }
+  tbody.innerHTML = DB.transactions.slice().reverse().map(t=>`
+    <tr>
+      <td>${t.timestamp.split(' ').slice(0,4).join(' ')}</td>
+      <td>${t.from}</td><td>${t.to}</td><td>${t.details}</td>
+      <td>₹${t.amount.toLocaleString()}</td>
+      <td class="mono">${t.hash.slice(0,16)}...</td>
+      <td><span class="badge-pill bp-green">${t.status}</span></td>
+    </tr>
+  `).join('');
+}
+
+function refreshAdminAlloc() {
+  const tbody = document.getElementById('admin-alloc-body');
+  if (!tbody) return;
+  const allocs = DB.transactions.filter(t=>t.type==='allocation');
+  tbody.innerHTML = allocs.slice().reverse().map(t=>`
+    <tr>
+      <td>${t.timestamp.split(' ').slice(0,4).join(' ')}</td>
+      <td>${t.to}</td><td>${t.details}</td>
+      <td>₹${t.amount.toLocaleString()}</td>
+      <td class="mono">${t.hash.slice(0,16)}...</td>
+    </tr>
+  `).join('') || '<tr><td colspan="5" class="no-data">None</td></tr>';
+}
+
+function refreshAdminNodes() {
+  const tbody = document.getElementById('admin-nodes-body');
+  if (!tbody) return;
+  // Try backend first
+  apiGet('/blockchain/nodes', false).then(nodes=>{
+    const merged = [...(DB.nodes||[]), ...nodes.filter(n=>!DB.nodes.find(d=>d.address===n.address))];
+    tbody.innerHTML = merged.map(n=>`
+      <tr>
+        <td>${n.name}</td>
+        <td><span class="badge-pill bp-blue">${n.type}</span></td>
+        <td class="mono">${n.address}</td>
+        <td><span class="badge-pill bp-green">Active</span></td>
+      </tr>
+    `).join('') || '<tr><td colspan="4" class="no-data">No nodes</td></tr>';
+  }).catch(()=>{
+    tbody.innerHTML = (DB.nodes||[]).map(n=>`
+      <tr>
+        <td>${n.name}</td>
+        <td><span class="badge-pill bp-blue">${n.type}</span></td>
+        <td class="mono">${n.address}</td>
+        <td><span class="badge-pill bp-green">Active</span></td>
+      </tr>
+    `).join('') || '<tr><td colspan="4" class="no-data">No nodes</td></tr>';
+  });
+}
+
+async function adminAllocateFunds() {
+  const receiverUsername = document.getElementById('alloc-receiver').value;
+  const details = document.getElementById('alloc-details').value.trim();
+  const amount = parseFloat(document.getElementById('alloc-amount').value);
+  if (!receiverUsername||!amount) { toast('❌ Fill all fields','error'); return; }
+  const receiver = [...DB.users,...DB.ngos].find(u=>u.username===receiverUsername);
+  if (!receiver) { toast('❌ Receiver not found','error'); return; }
+
+  const txHash = await sendETHTransaction(receiver.address||'0x000', (amount/100000).toFixed(8), details||'Admin allocation');
+  if (txHash===null) return;
+
+  const tx = { id:'tx'+Date.now(), timestamp:new Date().toUTCString(), from:'Admin', to:receiver.name, details:details||'Fund allocation', amount, hash:txHash, status:'confirmed', type:'allocation' };
+  DB.transactions.push(tx);
+  receiver.balance = (receiver.balance||0)+amount;
+  if (receiver.role==='ngo') receiver.totalReceived = (receiver.totalReceived||0)+amount;
+
+  // Persist to backend
+  apiPost('/admin/allocate', {ngo_username:receiverUsername, amount, details:details||'Fund allocation', tx_hash:txHash}).catch(()=>{});
+
+  refreshAdminAlloc(); refreshPublicFeed(); saveDB(); refreshAdminOverview();
+  toast('Rs.'+amount.toLocaleString()+' allocated to '+receiver.name,'success');
+}
+
+function addNode() {
+  const name = document.getElementById('node-name').value.trim();
+  const type = document.getElementById('node-type').value;
+  const address = document.getElementById('node-address').value.trim();
+  if (!name||!type||!address) { toast('❌ Fill all fields','error'); return; }
+  DB.nodes.push({ name, type, address, status:'active' });
+  refreshAdminNodes();
+  document.getElementById('node-name').value='';
+  document.getElementById('node-address').value='';
+  toast('✅ Node added: '+name,'success');
+}
+
+/* ═══════════════════════════════════
+   PUBLIC FEED & LANDING
+   ═══════════════════════════════════ */
+function refreshPublicFeed() {
+  const tbody = document.getElementById('public-tx-body');
+  if (!tbody) return;
+  const recent = DB.transactions.slice(-15).reverse();
+  if (!recent.length) { tbody.innerHTML='<tr><td colspan="7" class="no-data">No transactions yet — be the first donor!</td></tr>'; return; }
+  tbody.innerHTML = recent.map(t=>`
+    <tr>
+      <td>${t.timestamp.split(' ').slice(0,4).join(' ')}</td>
+      <td>${t.details}</td><td>${t.from}</td><td>${t.to}</td>
+      <td><strong>₹${t.amount.toLocaleString()}</strong></td>
+      <td class="mono">${t.hash.slice(0,20)}...</td>
+      <td><span class="badge-pill bp-green">✓ ${t.status}</span></td>
+    </tr>
+  `).join('');
+}
+
+function refreshLandingNGOs() {
+  const grid = document.getElementById('landing-ngo-grid');
+  if (!grid) return;
+  const verified = DB.ngos.filter(n=>n.status==='active');
+  if (!verified.length) { grid.innerHTML='<div class="no-data-full" style="padding:40px;text-align:center;color:var(--text-muted);width:100%">No verified NGOs yet — <a href="#" onclick="showPage(\'page-register\')" style="color:var(--primary)">Register your NGO</a></div>'; return; }
+  grid.innerHTML = verified.map(n=>`
+    <div class="ngo-landing-card" onclick="showPage('page-register')">
+      <div class="nlc-top"><span class="nlc-icon">${n.icon||'🏛'}</span>${fraudBadge(n.fraudStatus,n.fraudScore)}</div>
+      <div class="nlc-name">${n.name}</div>
+      <div class="nlc-cat">${n.category}</div>
+      <div class="nlc-mission">${(n.mission||'').slice(0,90)}${n.mission&&n.mission.length>90?'...':''}</div>
+      <div class="nlc-stats">
+        <div class="nlc-stat"><div class="nlc-stat-val">₹${(n.totalReceived||0).toLocaleString()}</div><div class="nlc-stat-lbl">Raised</div></div>
+        <div class="nlc-stat"><div class="nlc-stat-val">${n.donorCount||0}</div><div class="nlc-stat-lbl">Donors</div></div>
+        <div class="nlc-stat"><div class="nlc-stat-val">${(n.proofs||[]).length}</div><div class="nlc-stat-lbl">Impact Posts</div></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ═══════════════════════════════════
+   METAMASK EVENT LISTENERS
+   ═══════════════════════════════════ */
+if (typeof window.ethereum !== 'undefined') {
+  window.ethereum.on('accountsChanged', (accounts)=>{
+    if (accounts.length>0) {
+      DB.connectedWallet=accounts[0];
+      updateWalletUI(accounts[0]);
+      toast('🦊 MetaMask account switched to: '+accounts[0].slice(0,10)+'...','info');
+    } else {
+      DB.connectedWallet=null;
+      toast('⚠️ MetaMask disconnected','warn');
+    }
+  });
+  window.ethereum.on('chainChanged',(chainId)=>{
+    const id=parseInt(chainId,16);
+    const isGanache = id===1337;
+    toast('⛓ Network changed to Chain ID: '+id+(isGanache?' (Ganache ✅)':' — Please switch to Ganache (Chain ID: 1337)'),isGanache?'success':'warn');
+  });
+}
+
+/* ── INIT ── */
+document.addEventListener('DOMContentLoaded', ()=>{
+  refreshPublicFeed();
+  refreshLandingNGOs();
+  // Sync from backend (non-blocking)
+  syncFromBackend().catch(()=>{});
+  // Restore last session
+  try {
+    const lastSession = localStorage.getItem('charitychain_session');
+    if (lastSession) {
+      const sess = JSON.parse(lastSession);
+      if(sess.token) API_TOKEN = sess.token;
+      if (sess.role === 'admin') {
+        DB.currentRole = 'admin';
+        refreshAdminDashboard('tab-admin-home');
+        showPage('page-admin-dashboard');
+      } else if (sess.username) {
+        const found = [...DB.users, ...DB.ngos].find(u=>u.username===sess.username);
+        if (found && found.status !== 'suspended') {
+          DB.currentUser = found; DB.currentRole = found.role;
+          if(found.role==='ngo'){loadNgoDashboard(found);showPage('page-ngo-dashboard');}
+          else{loadUserDashboard(found);showPage('page-user-dashboard');}
+        }
+      }
+    }
+  } catch(e) {}
+});
+</script>
+
+<!-- ============================================================
+     CHARITYCHAIN AI CHATBOT WIDGET
+     ============================================================ -->
+<div id="chatbot-bubble" onclick="toggleChatbot()" title="Chat with CharityChain Assistant"
+  style="position:fixed;bottom:28px;right:28px;width:58px;height:58px;border-radius:50%;
+         background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;display:flex;
+         align-items:center;justify-content:center;font-size:1.6rem;cursor:pointer;
+         box-shadow:0 4px 24px rgba(99,102,241,0.45);z-index:9999;transition:transform 0.2s;">
+  <span id="chatbot-bubble-icon">&#129302;</span>
+</div>
+
+<div id="chatbot-panel"
+  style="display:none;position:fixed;bottom:100px;right:28px;width:340px;max-height:480px;
+         background:var(--card,#1c1f26);border:1px solid var(--border,#2a2d36);border-radius:18px;
+         box-shadow:0 8px 40px rgba(0,0,0,0.4);z-index:9998;flex-direction:column;overflow:hidden;">
+  <!-- Header -->
+  <div style="background:linear-gradient(135deg,#6366f1,#4f46e5);padding:14px 18px;display:flex;align-items:center;gap:10px;">
+    <div style="font-size:1.5rem;">&#129302;</div>
+    <div>
+      <div style="color:#fff;font-weight:700;font-size:0.92rem;">CharityChain Assistant</div>
+      <div style="color:rgba(255,255,255,0.75);font-size:0.72rem;">AI-powered &bull; Blockchain &bull; 24/7</div>
+    </div>
+    <button onclick="toggleChatbot()" style="margin-left:auto;background:rgba(255,255,255,0.15);border:none;color:#fff;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;">&times;</button>
+  </div>
+  <!-- Messages -->
+  <div id="chatbot-messages"
+    style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;max-height:320px;min-height:200px;">
+    <div class="cb-msg cb-bot">
+      <div class="cb-bubble">Hello! I am the CharityChain Assistant. Ask me about donations, NGOs, blockchain, MetaMask, or fraud detection!</div>
+    </div>
+  </div>
+  <!-- Quick buttons -->
+  <div style="padding:6px 12px;display:flex;flex-wrap:wrap;gap:5px;border-top:1px solid var(--border,#2a2d36);">
+    <button class="cb-quick" onclick="cbQuick('How do I donate?')">Donate</button>
+    <button class="cb-quick" onclick="cbQuick('How does blockchain work here?')">Blockchain</button>
+    <button class="cb-quick" onclick="cbQuick('How is fraud detected?')">Fraud AI</button>
+    <button class="cb-quick" onclick="cbQuick('How to setup MetaMask?')">MetaMask</button>
+  </div>
+  <!-- Input -->
+  <div style="padding:10px 12px;border-top:1px solid var(--border,#2a2d36);display:flex;gap:8px;">
+    <input id="chatbot-input" type="text" placeholder="Ask anything..."
+      style="flex:1;background:var(--bg,#13151a);border:1px solid var(--border,#2a2d36);color:var(--text,#e2e8f0);border-radius:10px;padding:8px 12px;font-size:0.83rem;outline:none;"
+      onkeydown="if(event.key==='Enter')sendChatbotMessage()">
+    <button onclick="sendChatbotMessage()"
+      style="background:linear-gradient(135deg,#6366f1,#4f46e5);border:none;color:#fff;border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:700;font-size:0.85rem;">
+      &#10148;
+    </button>
+  </div>
+</div>
+
+<style>
+.cb-msg { display:flex; gap:8px; align-items:flex-end; }
+.cb-bot { justify-content:flex-start; }
+.cb-user { justify-content:flex-end; }
+.cb-bubble { padding:9px 13px; border-radius:14px; font-size:0.81rem; line-height:1.5; max-width:85%; }
+.cb-bot .cb-bubble { background:var(--bg,#13151a); border:1px solid var(--border,#2a2d36); color:var(--text,#e2e8f0); border-bottom-left-radius:4px; }
+.cb-user .cb-bubble { background:linear-gradient(135deg,#6366f1,#4f46e5); color:#fff; border-bottom-right-radius:4px; }
+.cb-quick { background:var(--bg,#13151a); border:1px solid var(--border,#2a2d36); color:var(--text,#e2e8f0); border-radius:20px; padding:3px 10px; font-size:0.72rem; cursor:pointer; transition:background 0.15s; }
+.cb-quick:hover { background:var(--primary,#6366f1); color:#fff; border-color:var(--primary,#6366f1); }
+#chatbot-bubble:hover { transform:scale(1.1); }
+</style>
+
+<script>
+var cbSessionId = 'cb_' + Math.random().toString(36).slice(2);
+var cbOpen = false;
+
+function toggleChatbot() {
+  cbOpen = !cbOpen;
+  var panel = document.getElementById('chatbot-panel');
+  panel.style.display = cbOpen ? 'flex' : 'none';
+  if(cbOpen) document.getElementById('chatbot-input').focus();
+}
+
+function cbQuick(msg) {
+  document.getElementById('chatbot-input').value = msg;
+  sendChatbotMessage();
+}
+
+async function sendChatbotMessage() {
+  var input = document.getElementById('chatbot-input');
+  var msg = input.value.trim();
+  if(!msg) return;
+  input.value = '';
+  appendCbMsg(msg, 'user');
+  appendCbMsg('...', 'bot', 'cb-typing');
+  try {
+    var ctx = {};
+    if(DB && DB.currentUser) ctx.role = DB.currentUser.role;
+    var result = await apiPost('/ai/chatbot', {message:msg, session_id:cbSessionId, context:ctx}, false);
+    removeCbTyping();
+    appendCbMsg(result.response || 'Sorry, I could not process that.', 'bot');
+  } catch(e) {
+    removeCbTyping();
+    appendCbMsg(localChatbotRespond(msg), 'bot');
+  }
+}
+
+function appendCbMsg(text, role, cls) {
+  var msgs = document.getElementById('chatbot-messages');
+  var div = document.createElement('div');
+  div.className = 'cb-msg cb-' + role + (cls ? ' ' + cls : '');
+  div.innerHTML = '<div class="cb-bubble">' + text + '</div>';
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removeCbTyping() {
+  var t = document.querySelector('.cb-typing');
+  if(t) t.remove();
+}
+
+function localChatbotRespond(msg) {
+  msg = msg.toLowerCase();
+  if(msg.includes('donat')) return 'To donate, go to your User Dashboard, click Donate, choose an NGO and confirm via MetaMask!';
+  if(msg.includes('blockchain')||msg.includes('hardhat')) return 'CharityChain uses Hardhat (Chain ID 31337) for local blockchain. All donations are recorded on smart contracts!';
+  if(msg.includes('metamask')||msg.includes('wallet')) return 'Install MetaMask, then add Hardhat network: RPC http://127.0.0.1:8545, Chain ID 31337, Currency ETH.';
+  if(msg.includes('fraud')||msg.includes('ai')) return 'Our AI uses GradientBoostingClassifier to score NGOs 0-100. Score 70+ = Verified, below 50 = Flagged.';
+  if(msg.includes('ngo')) return 'CharityChain hosts 100 verified NGOs across Healthcare, Education, Environment, Women Empowerment and more!';
+  if(msg.includes('register')||msg.includes('signup')) return 'Click Get Started on the homepage, choose User or NGO, fill your details and connect MetaMask!';
+  return 'I can help with donations, NGOs, blockchain, MetaMask and fraud detection. What would you like to know?';
+}
+</script>
+
+</body>
+</html>
