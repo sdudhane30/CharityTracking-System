@@ -1,13 +1,8 @@
-<<<<<<< HEAD
-# CharityChain - Industry-Level Blockchain Charity Platform
-
-> **Final Year Project** | Flask + MySQL + Hardhat + MetaMask + AI Fraud Detection + Chatbot
-
----
+# Charity Tracking System
+ **Final Year Project**
+ Flask + MySQL + Hardhat + MetaMask + AI Fraud Detection + Chatbot
 
 ## 🏗️ Architecture Overview
-
-```
 ┌─────────────────────────────────────────────────────────┐
 │                    FRONTEND (Browser)                    │
 │              frontend/index.html                         │
@@ -25,19 +20,16 @@
    │  MySQL Database  │      │  Hardhat Blockchain  │
    │  charitychain    │      │  localhost:8545      │
    │  - users         │      │  chainId: 31337      │
-   │  - ngos (100)    │      │  CharityChain.sol    │
+   │  - ngos          │      │  CharityChain.sol    │
    │  - transactions  │      │  Smart Contract      │
-   │  - impact_proofs │      └──────────────────────┘
-   │  - projects      │
-   │  - fraud_reports │      ┌──────────────────────┐
+   │  - impact_proofs │      └──────────|───────────┘
+   │  - projects      │                 |
+   │  - fraud_reports │      ┌──────────|───────────┐
    │  - chatbot_logs  │      │   AI Module (Python) │
    └──────────────────┘      │  GradientBoosting    │
                              │  Fraud Detection     │
                              │  Chatbot Engine      │
                              └──────────────────────┘
-```
-
----
 
 ## ✅ Features
 
